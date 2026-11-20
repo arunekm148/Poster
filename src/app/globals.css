@@ -7,6 +7,9 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  --primary-blue: #2563eb;
+  --primary-indigo: #4f46e5;
+  --primary-navy: #1e3a8a;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -108,7 +111,11 @@ a.bg-slate-900,
 button.bg-gray-800,
 a.bg-gray-800,
 button.bg-slate-800,
-a.bg-slate-800 {
+a.bg-slate-800,
+button.bg-blue-950,
+a.bg-blue-950,
+button.bg-indigo-950,
+a.bg-indigo-950 {
   color: #ffffff !important;
 }
 
@@ -117,7 +124,11 @@ a.bg-blue-600,
 button.bg-blue-700,
 a.bg-blue-700,
 button.bg-blue-800,
-a.bg-blue-800 {
+a.bg-blue-800,
+button.bg-indigo-600,
+a.bg-indigo-600,
+button.bg-indigo-700,
+a.bg-indigo-700 {
   color: #ffffff !important;
 }
 

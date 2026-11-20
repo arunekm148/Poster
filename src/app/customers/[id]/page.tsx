@@ -634,7 +634,7 @@ export default function EditCustomerPage() {
             </Link>
 
             <div>
-              <p className="text-xs font-black uppercase tracking-wider text-blue-700">
+              <p className="text-xs font-black uppercase tracking-wider text-teal-700">
                 Customer Management
               </p>
 
@@ -658,7 +658,7 @@ export default function EditCustomerPage() {
                 href={`/policies/add?customerId=${encodeURIComponent(
                   customer.id
                 )}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-5 py-3 font-black text-white shadow-sm transition hover:bg-blue-800"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 font-black text-white shadow-md shadow-teal-700/20 transition hover:from-teal-700 hover:to-cyan-700"
               >
                 + Add Policy
               </Link>
@@ -697,12 +697,12 @@ export default function EditCustomerPage() {
 
         {customer &&
           customer.isActive !== false && (
-            <div className="mb-5 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 p-5">
+            <div className="mb-5 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 to-cyan-50 p-5">
 
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
                 <div>
-                  <p className="text-xs font-black uppercase tracking-wider text-blue-700">
+                  <p className="text-xs font-black uppercase tracking-wider text-teal-700">
                     Insurance
                   </p>
 
@@ -719,7 +719,7 @@ export default function EditCustomerPage() {
                   href={`/policies/add?customerId=${encodeURIComponent(
                     customer.id
                   )}`}
-                  className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-blue-700 px-5 py-3 font-black text-white shadow-sm transition hover:bg-blue-800"
+                  className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 font-black text-white shadow-md shadow-teal-700/20 transition hover:from-teal-700 hover:to-cyan-700"
                 >
                   + Add Policy
                 </Link>
@@ -769,7 +769,7 @@ export default function EditCustomerPage() {
               }
               placeholder="Enter customer name"
               autoComplete="name"
-              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-600"
+              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-teal-700 placeholder:text-slate-500 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100 disabled:bg-slate-100 disabled:text-slate-600"
             />
 
           </div>
@@ -803,7 +803,7 @@ export default function EditCustomerPage() {
               maxLength={10}
               placeholder="10 digit mobile number"
               autoComplete="tel"
-              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-600"
+              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-teal-700 placeholder:text-slate-500 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100 disabled:bg-slate-100 disabled:text-slate-600"
             />
 
           </div>
@@ -835,7 +835,7 @@ export default function EditCustomerPage() {
               }
               placeholder="Enter email address"
               autoComplete="email"
-              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-600"
+              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-teal-700 placeholder:text-slate-500 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100 disabled:bg-slate-100 disabled:text-slate-600"
             />
 
           </div>
@@ -873,7 +873,7 @@ export default function EditCustomerPage() {
                     10
                   )
               }
-              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-600"
+              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-teal-700 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100 disabled:bg-slate-100 disabled:text-slate-600"
             />
 
             <p className="mt-2 text-xs font-semibold text-slate-600">
@@ -906,7 +906,7 @@ export default function EditCustomerPage() {
                 customer?.isActive ===
                 false
               }
-              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-600"
+              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100 disabled:bg-slate-100 disabled:text-slate-600"
             >
 
               <option value="">
@@ -956,7 +956,7 @@ export default function EditCustomerPage() {
               rows={4}
               placeholder="House name, street, place..."
               autoComplete="street-address"
-              className="mt-2 w-full resize-y rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-600"
+              className="mt-2 w-full resize-y rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-teal-700 placeholder:text-slate-500 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100 disabled:bg-slate-100 disabled:text-slate-600"
             />
 
           </div>
@@ -987,7 +987,7 @@ export default function EditCustomerPage() {
                 false
               }
               placeholder="Example: Ernakulam"
-              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-600"
+              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-teal-700 placeholder:text-slate-500 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100 disabled:bg-slate-100 disabled:text-slate-600"
             />
 
           </div>
@@ -1018,7 +1018,7 @@ export default function EditCustomerPage() {
                 false
               }
               placeholder="Example: Kerala"
-              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-600"
+              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-teal-700 placeholder:text-slate-500 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100 disabled:bg-slate-100 disabled:text-slate-600"
             />
 
           </div>
@@ -1052,7 +1052,7 @@ export default function EditCustomerPage() {
               maxLength={6}
               placeholder="6 digit pincode"
               autoComplete="postal-code"
-              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-600"
+              className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-teal-700 placeholder:text-slate-500 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100 disabled:bg-slate-100 disabled:text-slate-600"
             />
 
           </div>
@@ -1083,7 +1083,7 @@ export default function EditCustomerPage() {
               }
               rows={5}
               placeholder="Enter customer notes..."
-              className="mt-2 w-full resize-y rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-600"
+              className="mt-2 w-full resize-y rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-teal-700 placeholder:text-slate-500 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100 disabled:bg-slate-100 disabled:text-slate-600"
             />
 
           </div>
@@ -1106,7 +1106,7 @@ export default function EditCustomerPage() {
                   href={`/policies/add?customerId=${encodeURIComponent(
                     customer.id
                   )}`}
-                  className="flex min-h-12 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-center font-black text-blue-800 transition hover:bg-blue-100"
+                  className="flex min-h-12 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 px-5 py-3 text-center font-black text-teal-800 transition hover:bg-teal-100"
                 >
                   + Add Policy
                 </Link>
@@ -1119,7 +1119,7 @@ export default function EditCustomerPage() {
                 customer?.isActive ===
                   false
               }
-              className="min-h-12 flex-1 rounded-xl bg-blue-700 px-5 py-3 font-black text-white shadow-sm hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-400 disabled:text-white"
+              className="min-h-12 flex-1 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 font-black text-white shadow-md shadow-teal-700/20 hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:bg-slate-400 disabled:text-white"
             >
               {saving
                 ? "Saving Customer..."

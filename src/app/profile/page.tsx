@@ -962,10 +962,10 @@ export default function ProfilePage() {
     <main className="min-h-screen bg-slate-50 pb-24">
       {/* HEADER */}
 
-      <header className="bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 text-white">
+      <header className="bg-gradient-to-r from-slate-950 via-teal-950 to-cyan-950 text-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-5">
           <div>
-            <p className="text-sm text-blue-200">
+            <p className="text-sm text-teal-200">
               Agent Platform
             </p>
 
@@ -988,7 +988,7 @@ export default function ProfilePage() {
       <section className="mx-auto max-w-4xl px-4 py-6">
         {/* PROFILE CARD */}
 
-        <div className="rounded-3xl bg-gradient-to-r from-blue-700 to-blue-900 p-6 text-white shadow-lg">
+        <div className="rounded-3xl bg-gradient-to-r from-teal-700 via-teal-800 to-cyan-900 p-6 text-white shadow-lg">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               {user.logoUrl ? (
@@ -1006,7 +1006,7 @@ export default function ProfilePage() {
               )}
 
               <div>
-                <p className="text-sm text-blue-200">
+                <p className="text-sm text-teal-200">
                   {user.role === "ADMIN"
                     ? "Administrator"
                     : "Insurance Agent"}
@@ -1017,7 +1017,7 @@ export default function ProfilePage() {
                 </h2>
 
                 {user.phone && (
-                  <p className="mt-1 text-blue-100">
+                  <p className="mt-1 text-teal-100">
                     +91 {user.phone}
                   </p>
                 )}
@@ -1038,14 +1038,14 @@ export default function ProfilePage() {
                 onClick={() =>
                   fileInputRef.current?.click()
                 }
-                className="rounded-xl bg-white px-5 py-3 text-sm font-black text-blue-800 shadow transition hover:bg-blue-50"
+                className="rounded-xl bg-white px-5 py-3 text-sm font-black text-teal-800 shadow transition hover:bg-teal-50"
               >
                 {user.logoUrl
                   ? "📷 Change Photo"
                   : "📷 Add Photo"}
               </button>
 
-              <p className="mt-2 text-xs text-blue-100">
+              <p className="mt-2 text-xs text-teal-100">
                 Select, crop and save your preferred photo.
               </p>
             </div>
@@ -1084,7 +1084,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={startEditingProfile}
-                className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-black text-white transition hover:bg-blue-800"
+                className="rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-teal-700"
               >
                 ✏️ Edit Profile
               </button>
@@ -1209,7 +1209,7 @@ export default function ProfilePage() {
                     }
                     placeholder="Enter full name"
                     autoComplete="name"
-                    className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+                    className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
                   />
                 </div>
 
@@ -1258,7 +1258,7 @@ export default function ProfilePage() {
                     }
                     placeholder="Enter email address"
                     autoComplete="email"
-                    className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+                    className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
                   />
                 </div>
 
@@ -1304,7 +1304,7 @@ export default function ProfilePage() {
                       )
                     }
                     placeholder="Enter district"
-                    className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+                    className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
                   />
                 </div>
 
@@ -1324,7 +1324,7 @@ export default function ProfilePage() {
                       )
                     }
                     placeholder="Enter state"
-                    className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+                    className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
                   />
                 </div>
               </div>
@@ -1345,7 +1345,7 @@ export default function ProfilePage() {
                   type="button"
                   disabled={savingProfile}
                   onClick={() => void saveProfile()}
-                  className="rounded-xl bg-blue-700 px-6 py-3 font-black text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+                  className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-3 font-black text-white shadow-md shadow-teal-700/20 transition hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:bg-slate-400"
                 >
                   {savingProfile
                     ? "Saving Changes..."
@@ -1358,9 +1358,9 @@ export default function ProfilePage() {
 
         {/* CHANGE PASSWORD */}
 
-        <div className="mt-6 rounded-3xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6">
+        <div className="mt-6 rounded-3xl border border-teal-100 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-xl">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-xl">
               🔐
             </div>
 
@@ -1390,7 +1390,7 @@ export default function ProfilePage() {
                 minLength={6}
                 autoComplete="new-password"
                 placeholder="Minimum 6 characters"
-                className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+                className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
               />
             </div>
 
@@ -1410,7 +1410,7 @@ export default function ProfilePage() {
                 minLength={6}
                 autoComplete="new-password"
                 placeholder="Enter password again"
-                className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+                className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
               />
             </div>
           </div>
@@ -1431,7 +1431,7 @@ export default function ProfilePage() {
             type="button"
             disabled={changingPassword}
             onClick={() => void changePassword()}
-            className="mt-5 rounded-xl bg-blue-700 px-6 py-3 font-black text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+            className="mt-5 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-3 font-black text-white shadow-md shadow-teal-700/20 hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:bg-slate-400"
           >
             {changingPassword
               ? "Changing Password..."
@@ -1541,7 +1541,7 @@ export default function ProfilePage() {
 
           <Link
             href="/profile"
-            className="flex flex-col items-center justify-center text-blue-700"
+            className="flex flex-col items-center justify-center text-teal-700 font-bold"
           >
             <span className="text-lg">👤</span>
             <span className="text-xs">Profile</span>
@@ -1644,7 +1644,7 @@ export default function ProfilePage() {
                     Zoom
                   </label>
 
-                  <span className="text-sm font-bold text-blue-700">
+                  <span className="text-sm font-bold text-teal-700">
                     {Math.round(zoom * 100)}%
                   </span>
                 </div>
@@ -1666,7 +1666,7 @@ export default function ProfilePage() {
                         Number(event.target.value)
                       )
                     }
-                    className="w-full accent-blue-700"
+                    className="w-full accent-teal-600"
                   />
 
                   <span className="text-lg">
@@ -1701,7 +1701,7 @@ export default function ProfilePage() {
                   onClick={() =>
                     void saveCroppedPhoto()
                   }
-                  className="rounded-xl bg-blue-700 px-4 py-3 font-black text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+                  className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-3 font-black text-white shadow-md shadow-teal-700/20 hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:bg-slate-400"
                 >
                   {savingPhoto
                     ? "Saving..."

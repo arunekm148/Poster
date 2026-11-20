@@ -697,7 +697,7 @@ if (
 value ===
 "INTERESTED"
 ) {
-return "bg-blue-100 text-blue-800";
+return "bg-teal-100 text-teal-800";
 }
 
 if (
@@ -2335,7 +2335,7 @@ className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border
 
 <div>
 
-<p className="text-xs font-black uppercase tracking-wider text-blue-700">
+<p className="text-xs font-black uppercase tracking-wider text-teal-700">
 Customer Management
 </p>
 
@@ -2358,7 +2358,7 @@ className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm 
 
 <Link
 href="/customers/add"
-className="rounded-xl bg-blue-700 px-4 py-3 text-sm font-black text-white"
+className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-3 text-sm font-black text-white hover:from-teal-700 hover:to-cyan-700 transition"
 >
 + Add Customer
 </Link>
@@ -2461,7 +2461,7 @@ event.target.value
 )
 }
 placeholder="Customer ID, name, mobile, email or address..."
-className="mt-2 w-full rounded-xl border border-slate-500 bg-white px-4 py-3.5 text-base font-bold text-black caret-blue-700 placeholder:font-semibold placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+className="mt-2 w-full rounded-xl border border-slate-500 bg-white px-4 py-3.5 text-base font-bold text-black caret-teal-700 placeholder:font-semibold placeholder:text-slate-500 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
 />
 
 {/* STATUS */}
@@ -2546,8 +2546,8 @@ setSourceFilter(
 className={`rounded-xl px-4 py-2 text-sm font-black ${
 sourceFilter ===
 "ALL"
-? "bg-blue-700 text-white"
-: "border border-blue-200 bg-white text-blue-800"
+? "bg-teal-600 text-white"
+: "border border-teal-200 bg-white text-teal-800 hover:bg-teal-50"
 }`}
 >
 👥 All Agents ({customers.length})
@@ -2701,7 +2701,7 @@ active
 className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-black ${
 subAgentCustomer
 ? "bg-violet-100 text-violet-800"
-: "bg-blue-100 text-blue-800"
+: "bg-teal-100 text-teal-800"
 }`}
 >
 {subAgentCustomer
@@ -2746,7 +2746,7 @@ toggleCustomer(
 customer.id
 )
 }
-className="shrink-0 rounded-xl border border-blue-300 bg-blue-50 px-3 py-2 text-xs font-black text-blue-800"
+className="shrink-0 rounded-xl border border-teal-300 bg-teal-50 px-3 py-2 text-xs font-black text-teal-800 hover:bg-teal-100 transition"
 >
 {isExpanded
 ? "Close ▲"
@@ -2813,7 +2813,7 @@ customer.subAgentId
 )}`
 : ""
 }`}
-className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-black text-white shadow-sm"
+className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:from-teal-700 hover:to-cyan-700"
 >
 + Add Policy
 </Link>
@@ -2986,7 +2986,7 @@ className="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-black text-white"
 {active && (
 <Link
 href={`/customers/edit/${customer.id}`}
-className="rounded-xl border border-blue-300 bg-white px-4 py-2.5 text-sm font-black text-blue-800"
+className="rounded-xl border border-teal-300 bg-white px-4 py-2.5 text-sm font-black text-teal-800 hover:bg-teal-50 transition"
 >
 ✏️ Edit
 </Link>
@@ -3024,7 +3024,7 @@ customer.subAgentId
 )}`
 : ""
 }`}
-className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-black text-white"
+className="rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-black text-white hover:bg-teal-700"
 >
 + Add Policy
 </Link>
@@ -3253,7 +3253,7 @@ A renewal follow-up needs an existing policy.
 href={`/policies/add?customerId=${encodeURIComponent(
 renewalCustomer.id
 )}`}
-className="mt-4 inline-block rounded-xl bg-blue-700 px-5 py-3 text-sm font-black text-white"
+className="mt-4 inline-block rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 text-sm font-black text-white hover:from-teal-700 hover:to-cyan-700"
 >
 + Add Policy
 </Link>
@@ -3292,7 +3292,7 @@ event.target.value
 )
 }
 required
-className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-bold text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-bold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
 >
 
 <option value="">
@@ -3335,24 +3335,24 @@ policy.expiryDate
 {/* SELECTED POLICY CARD */}
 
 {selectedRenewalPolicy && (
-<div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50 p-4">
+<div className="mt-4 rounded-2xl border border-teal-100 bg-teal-50 p-4">
 
 <div className="flex flex-wrap items-start justify-between gap-3">
 
 <div>
 
-<p className="text-xs font-black uppercase text-blue-700">
+<p className="text-xs font-black uppercase text-teal-700">
 Selected Policy
 </p>
 
-<p className="mt-1 text-lg font-black text-blue-950">
+<p className="mt-1 text-lg font-black text-teal-950">
 {
 selectedRenewalPolicy.policyNumber ||
 "Policy"
 }
 </p>
 
-<p className="mt-1 text-sm font-semibold text-blue-900">
+<p className="mt-1 text-sm font-semibold text-teal-900">
 {
 selectedRenewalPolicy.companyName ||
 "-"
@@ -3614,7 +3614,7 @@ event.target.value
 rows={4}
 required
 placeholder="Example: Spoke to customer. Renewal quote shared. Customer asked to call again on Monday..."
-className="mt-2 min-h-[105px] w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+className="mt-2 min-h-[105px] w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
 />
 
 </div>
@@ -3641,7 +3641,7 @@ Cancel
 href={`/policies/add?renewFrom=${encodeURIComponent(
 selectedRenewalPolicy.id
 )}`}
-className="rounded-xl border border-blue-300 bg-blue-50 px-5 py-3 text-sm font-black text-blue-800"
+className="rounded-xl border border-teal-300 bg-teal-50 px-5 py-3 text-sm font-black text-teal-800 hover:bg-teal-100 transition"
 >
 🔄 Renew Policy
 </Link>

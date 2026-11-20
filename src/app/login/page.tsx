@@ -495,7 +495,7 @@ export default function LoginPage() {
 
         <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-blue-500/20 blur-3xl" />
 
-        <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-cyan-400/20 blur-3xl" />
+        <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-indigo-400/20 blur-3xl" />
 
         <div className="absolute left-[8%] top-[10%] text-7xl opacity-10">
           🛡️
@@ -588,7 +588,7 @@ export default function LoginPage() {
                   );
                 }}
                 placeholder="Enter mobile number"
-                className="w-full rounded-r-xl border border-gray-300 bg-white p-3.5 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200 disabled:bg-gray-100"
+                className="w-full rounded-r-xl border border-gray-300 bg-white p-3.5 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100"
               />
 
             </div>
@@ -629,7 +629,7 @@ export default function LoginPage() {
                   )
                 }
                 placeholder="Enter your password"
-                className="w-full rounded-xl border border-gray-300 bg-white p-3.5 pr-14 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200 disabled:bg-gray-100"
+                className="w-full rounded-xl border border-gray-300 bg-white p-3.5 pr-14 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100"
               />
 
               <button
@@ -699,7 +699,7 @@ export default function LoginPage() {
             onClick={() =>
               void handleLogin()
             }
-            className="mt-6 w-full rounded-xl bg-slate-900 p-3.5 font-black text-white transition hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-6 w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 p-3.5 font-black text-white shadow-lg shadow-blue-900/20 transition hover:from-blue-700 hover:to-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading
               ? "Logging in..."
@@ -720,7 +720,7 @@ export default function LoginPage() {
 
           <a
             href="/register"
-            className="block w-full rounded-xl border-2 border-slate-900 bg-white p-3 text-center font-bold text-slate-900"
+            className="block w-full rounded-xl border-2 border-blue-600 bg-white p-3 text-center font-bold text-blue-800 transition hover:bg-blue-50"
           >
             Self Registration
           </a>

@@ -87,7 +87,7 @@ function getStatusStyle(status?: string | null): string {
   if (value === "CONVERTED") return "bg-emerald-100 text-emerald-800";
   if (["FOLLOW_UP", "FOLLOWUP", "PENDING"].includes(value)) return "bg-orange-100 text-orange-800";
   if (["LOST", "CLOSED", "CANCELLED"].includes(value)) return "bg-red-100 text-red-800";
-  return "bg-blue-100 text-blue-800";
+  return "bg-teal-100 text-teal-800";
 }
 
 function getLeadType(enquiry: Enquiry): LeadType {
@@ -203,7 +203,7 @@ export default function EnquiriesPage() {
 
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-black uppercase tracking-wider text-blue-700">Sales Management</p>
+            <p className="text-xs font-black uppercase tracking-wider text-teal-700">Sales Management</p>
             <h1 className="mt-1 text-3xl font-black">Enquiries</h1>
             <p className="mt-1 text-sm font-semibold text-slate-500">
               Quick leads, follow-ups and conversions.
@@ -227,7 +227,7 @@ export default function EnquiriesPage() {
 
             <Link
               href="/enquiries/add"
-              className="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-blue-800"
+              className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-2.5 text-sm font-black text-white shadow-sm hover:from-teal-700 hover:to-cyan-700 transition"
             >
               + New Enquiry
             </Link>
@@ -251,9 +251,9 @@ export default function EnquiriesPage() {
               onClick={() => setSummaryFilter("OPEN")}
             />
             <SummaryCard
-              label="Follow-up"
+              label="Follow-ups"
               value={counts.followUp}
-              icon="📞"
+              icon="⏰"
               active={summaryFilter === "FOLLOW_UP"}
               onClick={() => setSummaryFilter("FOLLOW_UP")}
             />
@@ -275,7 +275,7 @@ export default function EnquiriesPage() {
               if (summaryFilter !== "ALL") setSummaryFilter("ALL");
             }}
             placeholder="Search name, phone, business type..."
-            className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 font-semibold outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+            className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 font-semibold outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
           />
         </div>
 
@@ -311,7 +311,7 @@ export default function EnquiriesPage() {
             ) : (
               <Link
                 href="/enquiries/add"
-                className="mt-5 inline-flex rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-black text-white hover:bg-blue-800"
+                className="mt-5 inline-flex rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-2.5 text-sm font-black text-white hover:from-teal-700 hover:to-cyan-700 transition"
               >
                 + New Enquiry
               </Link>
@@ -359,7 +359,7 @@ function EnquiryCard({ enquiry }: { enquiry: Enquiry }) {
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={`rounded-full px-2.5 py-1 text-[11px] font-black ${
-                leadType === "SUB_AGENT" ? "bg-violet-100 text-violet-800" : "bg-blue-100 text-blue-800"
+                leadType === "SUB_AGENT" ? "bg-violet-100 text-violet-800" : "bg-teal-100 text-teal-800"
               }`}
             >
               {leadType === "SUB_AGENT" ? "🤝 Sub Agent Lead" : "👤 Customer Lead"}
@@ -451,12 +451,12 @@ function SummaryCard({
       type="button"
       onClick={onClick}
       className={`rounded-2xl border p-4 text-left shadow-sm transition ${
-        active ? "border-blue-500 bg-blue-50 ring-2 ring-blue-100" : "border-slate-200 bg-white hover:border-blue-300"
+        active ? "border-teal-500 bg-teal-50 ring-2 ring-teal-100" : "border-slate-200 bg-white hover:border-teal-300"
       }`}
     >
       <div className="text-xl">{icon}</div>
       <p className="mt-1 text-xs font-bold text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-black text-blue-700">{value}</p>
+      <p className="mt-1 text-2xl font-black text-teal-700">{value}</p>
     </button>
   );
 }

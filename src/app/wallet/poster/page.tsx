@@ -775,7 +775,7 @@ export default function PosterWalletPage() {
 
       {/* HEADER */}
 
-      <header className="bg-gradient-to-r from-slate-950 via-blue-950 to-violet-900 text-white">
+      <header className="bg-gradient-to-r from-slate-950 via-teal-950 to-slate-900 text-white">
 
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
 
@@ -790,7 +790,7 @@ export default function PosterWalletPage() {
 
             <div>
 
-              <p className="text-xs font-black uppercase tracking-widest text-blue-300">
+              <p className="text-xs font-black uppercase tracking-widest text-teal-300">
                 Wallet
               </p>
 
@@ -798,7 +798,7 @@ export default function PosterWalletPage() {
                 🖼️ Poster Wallet
               </h1>
 
-              <p className="mt-1 text-sm font-semibold text-blue-200">
+              <p className="mt-1 text-sm font-semibold text-teal-200">
                 Poster contribution earnings
               </p>
 
@@ -819,19 +819,17 @@ export default function PosterWalletPage() {
 
       <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
 
-        {/* MESSAGE */}
-
         {message && (
-          <div className="mb-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 font-bold text-blue-800">
+          <div className="mb-5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 font-bold text-teal-800">
             {message}
           </div>
         )}
 
         {/* BALANCE */}
 
-        <div className="rounded-3xl bg-gradient-to-br from-blue-800 via-indigo-800 to-violet-800 p-6 text-white shadow-lg">
+        <div className="rounded-3xl bg-gradient-to-br from-teal-800 via-teal-700 to-cyan-700 p-6 text-white shadow-lg">
 
-          <p className="text-xs font-black uppercase tracking-widest text-blue-200">
+          <p className="text-xs font-black uppercase tracking-widest text-teal-200">
             Available Poster Credit
           </p>
 
@@ -845,7 +843,7 @@ export default function PosterWalletPage() {
 
             <div className="rounded-2xl bg-white/10 p-3">
 
-              <p className="text-[10px] font-black uppercase text-blue-200">
+              <p className="text-[10px] font-black uppercase text-teal-200">
                 Total Earned
               </p>
 
@@ -859,7 +857,7 @@ export default function PosterWalletPage() {
 
             <div className="rounded-2xl bg-white/10 p-3">
 
-              <p className="text-[10px] font-black uppercase text-blue-200">
+              <p className="text-[10px] font-black uppercase text-teal-200">
                 Pending
               </p>
 
@@ -873,7 +871,7 @@ export default function PosterWalletPage() {
 
             <div className="rounded-2xl bg-white/10 p-3">
 
-              <p className="text-[10px] font-black uppercase text-blue-200">
+              <p className="text-[10px] font-black uppercase text-teal-200">
                 Withdrawn
               </p>
 
@@ -901,7 +899,7 @@ export default function PosterWalletPage() {
 
               <div>
 
-                <p className="text-xs font-black uppercase tracking-wider text-blue-700">
+                <p className="text-xs font-black uppercase tracking-wider text-teal-700">
                   Payout Account
                 </p>
 
@@ -918,7 +916,7 @@ export default function PosterWalletPage() {
                     true
                   )
                 }
-                className="rounded-xl bg-blue-50 px-4 py-2 text-xs font-black text-blue-800"
+                className="rounded-xl bg-teal-50 px-4 py-2 text-xs font-black text-teal-800 hover:bg-teal-100"
               >
                 {bankAccount
                   ? "Edit"
@@ -1063,7 +1061,7 @@ export default function PosterWalletPage() {
 
           <div>
 
-            <p className="text-xs font-black uppercase tracking-wider text-blue-700">
+            <p className="text-xs font-black uppercase tracking-wider text-teal-700">
               Poster Credits
             </p>
 
@@ -1254,7 +1252,7 @@ export default function PosterWalletPage() {
                         }
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-3 inline-block rounded-xl bg-blue-50 px-4 py-2 text-xs font-black text-blue-700"
+                        className="mt-3 inline-block rounded-xl bg-teal-50 px-4 py-2 text-xs font-black text-teal-700 hover:bg-teal-100"
                       >
                         View Payment Proof
                       </a>
@@ -1284,7 +1282,7 @@ export default function PosterWalletPage() {
 
               <div>
 
-                <p className="text-xs font-black uppercase text-blue-700">
+                <p className="text-xs font-black uppercase text-teal-700">
                   Poster Wallet
                 </p>
 
@@ -1327,7 +1325,7 @@ export default function PosterWalletPage() {
                 )
               }
               placeholder="Account holder name"
-              className="mt-2 w-full rounded-xl border-2 border-slate-300 p-3"
+              className="mt-2 w-full rounded-xl border-2 border-slate-300 p-3 outline-none focus:border-teal-600"
             />
 
             <label className="mt-4 block text-sm font-black">
@@ -1347,7 +1345,7 @@ export default function PosterWalletPage() {
               }
               placeholder="Bank account number"
               inputMode="numeric"
-              className="mt-2 w-full rounded-xl border-2 border-slate-300 p-3"
+              className="mt-2 w-full rounded-xl border-2 border-slate-300 p-3 outline-none focus:border-teal-600"
             />
 
             <label className="mt-4 block text-sm font-black">
@@ -1366,7 +1364,7 @@ export default function PosterWalletPage() {
                 )
               }
               placeholder="Bank name"
-              className="mt-2 w-full rounded-xl border-2 border-slate-300 p-3"
+              className="mt-2 w-full rounded-xl border-2 border-slate-300 p-3 outline-none focus:border-teal-600"
             />
 
             <label className="mt-4 block text-sm font-black">
@@ -1385,7 +1383,7 @@ export default function PosterWalletPage() {
                 )
               }
               placeholder="Branch"
-              className="mt-2 w-full rounded-xl border-2 border-slate-300 p-3"
+              className="mt-2 w-full rounded-xl border-2 border-slate-300 p-3 outline-none focus:border-teal-600"
             />
 
             <label className="mt-4 block text-sm font-black">
@@ -1405,7 +1403,7 @@ export default function PosterWalletPage() {
                 )
               }
               placeholder="Example: SBIN0001234"
-              className="mt-2 w-full rounded-xl border-2 border-slate-300 p-3 uppercase"
+              className="mt-2 w-full rounded-xl border-2 border-slate-300 p-3 uppercase outline-none focus:border-teal-600"
             />
 
             <button
@@ -1416,7 +1414,7 @@ export default function PosterWalletPage() {
               onClick={() =>
                 void saveBankDetails()
               }
-              className="mt-6 w-full rounded-xl bg-blue-700 py-3 font-black text-white disabled:bg-slate-400"
+              className="mt-6 w-full rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 py-3 font-black text-white shadow-md hover:from-teal-700 hover:to-cyan-700 disabled:bg-slate-400"
             >
               {savingBank
                 ? "Saving..."

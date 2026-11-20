@@ -725,9 +725,9 @@ export default function EditEnquiryPage() {
 
               {/* HEADER */}
 
-              <div className="border-b bg-blue-50 p-6">
+              <div className="border-b bg-teal-50 p-6">
 
-                <p className="text-xs font-black uppercase tracking-wider text-blue-700">
+                <p className="text-xs font-black uppercase tracking-wider text-teal-700">
                   Enquiry Management
                 </p>
 
@@ -771,7 +771,7 @@ export default function EditEnquiryPage() {
                   )}
 
                   {enquiry.customer?.customerId && (
-                    <p className="mt-1 text-xs font-bold text-blue-700">
+                    <p className="mt-1 text-xs font-bold text-teal-700">
                       {
                         enquiry.customer.customerId
                       }
@@ -1014,7 +1014,7 @@ export default function EditEnquiryPage() {
                     disabled={
                       saving
                     }
-                    className="rounded-xl bg-blue-700 px-6 py-3 font-black text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-3 font-black text-white shadow-md shadow-teal-700/20 hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {saving
                       ? "Saving..."

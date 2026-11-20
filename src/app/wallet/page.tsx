@@ -200,7 +200,7 @@ export default function WalletPage() {
 
       {/* HEADER */}
 
-      <header className="bg-gradient-to-r from-slate-950 via-blue-950 to-blue-800 text-white">
+      <header className="bg-gradient-to-r from-slate-950 via-teal-950 to-slate-900 text-white">
 
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
 
@@ -215,7 +215,7 @@ export default function WalletPage() {
 
             <div>
 
-              <p className="text-xs font-black uppercase tracking-widest text-blue-300">
+              <p className="text-xs font-black uppercase tracking-widest text-teal-300">
                 Agent Account
               </p>
 
@@ -223,7 +223,7 @@ export default function WalletPage() {
                 💰 Wallet
               </h1>
 
-              <p className="mt-1 text-sm font-semibold text-blue-200">
+              <p className="mt-1 text-sm font-semibold text-teal-200">
                 Manage all your earnings wallets
               </p>
 
@@ -251,7 +251,7 @@ export default function WalletPage() {
 
         <div>
 
-          <p className="text-xs font-black uppercase tracking-wider text-blue-700">
+          <p className="text-xs font-black uppercase tracking-wider text-teal-700">
             Your Wallets
           </p>
 
@@ -269,7 +269,7 @@ export default function WalletPage() {
 
         <Link
           href="/wallet/poster"
-          className="mt-6 block overflow-hidden rounded-3xl bg-gradient-to-br from-blue-800 via-indigo-800 to-violet-800 text-white shadow-lg transition hover:-translate-y-0.5"
+          className="mt-6 block overflow-hidden rounded-3xl bg-gradient-to-br from-teal-800 via-teal-700 to-cyan-700 text-white shadow-lg transition hover:-translate-y-0.5"
         >
 
           <div className="p-5 sm:p-6">
@@ -282,7 +282,7 @@ export default function WalletPage() {
                   🖼️
                 </div>
 
-                <p className="mt-4 text-xs font-black uppercase tracking-wider text-blue-200">
+                <p className="mt-4 text-xs font-black uppercase tracking-wider text-teal-200">
                   Poster Earnings
                 </p>
 
@@ -300,7 +300,7 @@ export default function WalletPage() {
 
             <div className="mt-6">
 
-              <p className="text-sm font-semibold text-blue-200">
+              <p className="text-sm font-semibold text-teal-200">
                 Available Balance
               </p>
 
@@ -316,7 +316,7 @@ export default function WalletPage() {
 
               <div className="rounded-2xl bg-white/10 p-3">
 
-                <p className="text-[10px] font-black uppercase text-blue-200">
+                <p className="text-[10px] font-black uppercase text-teal-200">
                   Earned
                 </p>
 
@@ -330,7 +330,7 @@ export default function WalletPage() {
 
               <div className="rounded-2xl bg-white/10 p-3">
 
-                <p className="text-[10px] font-black uppercase text-blue-200">
+                <p className="text-[10px] font-black uppercase text-teal-200">
                   Pending
                 </p>
 
@@ -344,7 +344,7 @@ export default function WalletPage() {
 
               <div className="rounded-2xl bg-white/10 p-3">
 
-                <p className="text-[10px] font-black uppercase text-blue-200">
+                <p className="text-[10px] font-black uppercase text-teal-200">
                   Withdrawn
                 </p>
 

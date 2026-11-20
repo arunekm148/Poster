@@ -498,11 +498,11 @@ export default function ForgotPasswordPage() {
   /* ---------------------------------------------------------------------- */
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 px-4 py-8">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-teal-950 to-cyan-950 px-4 py-8">
 
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
 
-        <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-blue-500/20 blur-3xl" />
+        <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-teal-500/20 blur-3xl" />
 
         <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-cyan-400/20 blur-3xl" />
 
@@ -520,7 +520,7 @@ export default function ForgotPasswordPage() {
             Forgot Password
           </h1>
 
-          <p className="mt-2 text-blue-200">
+          <p className="mt-2 text-teal-200">
             Agents India
           </p>
 
@@ -584,7 +584,7 @@ export default function ForgotPasswordPage() {
                       );
                     }}
                     placeholder="Enter mobile number"
-                    className="w-full rounded-r-xl border border-gray-300 p-3.5 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
+                    className="w-full rounded-r-xl border border-gray-300 p-3.5 text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   />
 
                 </div>
@@ -599,7 +599,7 @@ export default function ForgotPasswordPage() {
                 onClick={() =>
                   void requestOtp()
                 }
-                className="mt-6 w-full rounded-xl bg-slate-900 p-3.5 font-black text-white hover:bg-blue-900 disabled:opacity-60"
+                className="mt-6 w-full rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 p-3.5 font-black text-white shadow-lg shadow-teal-900/20 hover:from-teal-700 hover:to-cyan-700 disabled:opacity-60"
               >
                 {loading
                   ? "Sending OTP..."
@@ -675,7 +675,7 @@ export default function ForgotPasswordPage() {
                     )
                   }
                   placeholder="Enter OTP"
-                  className="w-full rounded-xl border border-gray-300 p-4 text-center text-2xl font-black tracking-[0.5em] text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
+                  className="w-full rounded-xl border border-gray-300 p-4 text-center text-2xl font-black tracking-[0.5em] text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                 />
 
               </div>
@@ -688,7 +688,7 @@ export default function ForgotPasswordPage() {
                 onClick={() =>
                   void verifyOtp()
                 }
-                className="mt-6 w-full rounded-xl bg-slate-900 p-3.5 font-black text-white hover:bg-blue-900 disabled:opacity-60"
+                className="mt-6 w-full rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 p-3.5 font-black text-white shadow-lg shadow-teal-900/20 hover:from-teal-700 hover:to-cyan-700 disabled:opacity-60"
               >
                 {loading
                   ? "Verifying..."
@@ -707,7 +707,7 @@ export default function ForgotPasswordPage() {
                     true
                   )
                 }
-                className="mt-3 w-full rounded-xl border border-blue-200 bg-blue-50 p-3 font-bold text-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-3 w-full rounded-xl border border-teal-200 bg-teal-50 p-3 font-bold text-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {resendSeconds >
                 0
@@ -763,7 +763,7 @@ export default function ForgotPasswordPage() {
                       )
                     }
                     placeholder="Minimum 6 characters"
-                    className="w-full rounded-xl border border-gray-300 p-3.5 pr-14 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
+                    className="w-full rounded-xl border border-gray-300 p-3.5 pr-14 text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   />
 
                   <button
@@ -828,7 +828,7 @@ export default function ForgotPasswordPage() {
                       )
                     }
                     placeholder="Re-enter new password"
-                    className="w-full rounded-xl border border-gray-300 p-3.5 pr-14 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
+                    className="w-full rounded-xl border border-gray-300 p-3.5 pr-14 text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                   />
 
                   <button
@@ -870,7 +870,7 @@ export default function ForgotPasswordPage() {
                 onClick={() =>
                   void resetPassword()
                 }
-                className="mt-6 w-full rounded-xl bg-slate-900 p-3.5 font-black text-white hover:bg-blue-900 disabled:opacity-60"
+                className="mt-6 w-full rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 p-3.5 font-black text-white shadow-lg shadow-teal-900/20 hover:from-teal-700 hover:to-cyan-700 disabled:opacity-60"
               >
                 {loading
                   ? "Changing Password..."
@@ -904,7 +904,7 @@ export default function ForgotPasswordPage() {
 
               <a
                 href="/login"
-                className="mt-7 block w-full rounded-xl bg-slate-900 p-3.5 text-center font-black text-white hover:bg-blue-900"
+                className="mt-7 block w-full rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 p-3.5 text-center font-black text-white shadow-lg shadow-teal-900/20 hover:from-teal-700 hover:to-cyan-700"
               >
                 Back to Login
               </a>
@@ -936,7 +936,7 @@ export default function ForgotPasswordPage() {
 
               <a
                 href="/login"
-                className="block text-center font-bold text-blue-700 hover:underline"
+                className="block text-center font-bold text-teal-700 hover:underline"
               >
                 ← Back to Login
               </a>

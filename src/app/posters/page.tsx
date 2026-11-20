@@ -4272,7 +4272,7 @@ return (
 
 {/* HEADER */}
 
-<header className="bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 text-white">
+<header className="bg-gradient-to-r from-slate-950 via-teal-950 to-slate-900 text-white">
 
 <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-5 sm:px-6">
 
@@ -4289,7 +4289,7 @@ className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 tex
 Marketing Posters
 </h1>
 
-<p className="text-sm font-semibold text-blue-200">
+<p className="text-sm font-semibold text-teal-200">
 Personalized Agent Marketing Library
 </p>
 
@@ -4303,7 +4303,7 @@ Personalized Agent Marketing Library
 
 {/* HERO */}
 
-<section className="rounded-3xl bg-gradient-to-r from-purple-700 via-blue-700 to-blue-600 p-6 text-white shadow-xl">
+<section className="rounded-3xl bg-gradient-to-r from-teal-800 via-teal-700 to-cyan-600 p-6 text-white shadow-xl">
 
 <div className="grid gap-5 lg:grid-cols-[1fr_auto_auto] lg:items-center">
 
@@ -4315,7 +4315,7 @@ Personalized Agent Marketing Library
 🎨 Agent Marketing Centre
 </h2>
 
-<p className="mt-2 max-w-2xl text-sm font-semibold text-blue-100">
+<p className="mt-2 max-w-2xl text-sm font-semibold text-teal-100">
 Download insurance marketing posters personalized with your agent details.
 </p>
 
@@ -4342,7 +4342,7 @@ posterWallet.availableBalance
 )}
 </p>
 
-<p className="mt-1 text-[11px] font-semibold text-blue-100">
+<p className="mt-1 text-[11px] font-semibold text-teal-100">
 Available contributor credit
 </p>
 
@@ -4358,7 +4358,7 @@ Available contributor credit
 
 <div className="rounded-xl bg-black/10 p-2">
 
-<p className="text-[9px] font-black uppercase text-blue-200">
+<p className="text-[9px] font-black uppercase text-teal-200">
 Earned
 </p>
 
@@ -4372,7 +4372,7 @@ posterWallet.totalEarned
 
 <div className="rounded-xl bg-black/10 p-2">
 
-<p className="text-[9px] font-black uppercase text-blue-200">
+<p className="text-[9px] font-black uppercase text-teal-200">
 Pending
 </p>
 
@@ -4386,7 +4386,7 @@ posterWallet.totalPending
 
 <div className="rounded-xl bg-black/10 p-2">
 
-<p className="text-[9px] font-black uppercase text-blue-200">
+<p className="text-[9px] font-black uppercase text-teal-200">
 Withdrawn
 </p>
 
@@ -4439,7 +4439,7 @@ title="Refresh Poster Wallet"
 
 <div className="rounded-2xl border border-white/25 bg-white/10 px-5 py-4">
 
-<p className="text-xs font-black text-blue-100">
+<p className="text-xs font-black text-teal-100">
 YOUR MARKING
 </p>
 
@@ -4453,7 +4453,7 @@ agentMobile
 )}
 </p>
 
-<p className="mt-1 text-xs font-semibold text-blue-200">
+<p className="mt-1 text-xs font-semibold text-teal-200">
 {agentLogo
 ? "✓ Agent / Agency Logo Available"
 : "Agent Logo Optional"}
@@ -4497,7 +4497,7 @@ event.target.value
 )
 }
 placeholder="Enter poster title"
-className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 text-base font-bold text-slate-950 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 text-base font-bold text-slate-950 placeholder:text-slate-500 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
 />
 
 </div>
@@ -4519,7 +4519,7 @@ setUploadCategory(
 event.target.value as CategoryName
 )
 }
-className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 text-base font-bold text-slate-950 outline-none focus:border-blue-700"
+className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 text-base font-bold text-slate-950 outline-none focus:border-teal-600"
 >
 
 {CATEGORY_OPTIONS.map(
@@ -4560,7 +4560,7 @@ setUploadCompanyId(
 event.target.value
 )
 }
-className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 text-base font-bold text-slate-950 outline-none focus:border-blue-700"
+className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 text-base font-bold text-slate-950 outline-none focus:border-teal-600"
 >
 
 <option value="GENERAL">
@@ -4591,7 +4591,7 @@ company.id
 </div>
 
 {uploadCompany && (
-<div className="mt-4 flex items-center gap-4 rounded-2xl border border-blue-100 bg-blue-50 p-4">
+<div className="mt-4 flex items-center gap-4 rounded-2xl border border-teal-100 bg-teal-50 p-4">
 
 {uploadCompany.logoUrl ? (
 <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl bg-white p-2 shadow-sm">
@@ -4615,7 +4615,7 @@ className="max-h-full max-w-full object-contain"
 
 <div>
 
-<p className="text-xs font-black uppercase text-blue-700">
+<p className="text-xs font-black uppercase text-teal-700">
 Selected Company
 </p>
 
@@ -4643,7 +4643,7 @@ accept="image/jpeg,image/png,image/webp"
 onChange={
 handleImageUpload
 }
-className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white p-3 text-sm font-bold text-slate-950 file:mr-4 file:rounded-lg file:border-0 file:bg-blue-100 file:px-4 file:py-2 file:font-black file:text-blue-900"
+className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white p-3 text-sm font-bold text-slate-950 file:mr-4 file:rounded-lg file:border-0 file:bg-teal-100 file:px-4 file:py-2 file:font-black file:text-teal-900"
 />
 
 </div>
@@ -4667,7 +4667,7 @@ className="h-full w-full object-cover"
 
 <div className="min-w-0">
 
-<p className="text-xs font-black uppercase tracking-wide text-blue-700">
+<p className="text-xs font-black uppercase tracking-wide text-teal-700">
 Selected Poster
 </p>
 
@@ -4705,7 +4705,7 @@ uploading
 onClick={
 uploadPoster
 }
-className="flex-1 rounded-xl bg-blue-700 px-5 py-3.5 font-black text-white shadow-md hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+className="flex-1 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3.5 font-black text-white shadow-md hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:bg-slate-400"
 >
 {uploading
 ? "Uploading..."
@@ -4762,9 +4762,9 @@ Upload first. After the poster is submitted successfully, the download button be
 
 {uploadedPosterUrl &&
 !isAdmin && (
-<div className="mt-4 flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 p-3">
+<div className="mt-4 flex items-center gap-3 rounded-xl border border-teal-200 bg-teal-50 p-3">
 
-<div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-blue-200 bg-white">
+<div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-teal-200 bg-white">
 
 <img
 src={
@@ -4778,11 +4778,11 @@ className="h-full w-full object-cover"
 
 <div className="min-w-0 flex-1">
 
-<h3 className="font-black text-blue-950">
+<h3 className="font-black text-teal-950">
 ⏳ Submitted for Admin Approval
 </h3>
 
-<p className="mt-1 text-xs font-semibold text-blue-800">
+<p className="mt-1 text-xs font-semibold text-teal-800">
 Approval, rejection reason and credit will appear below in My Poster Uploads.
 </p>
 
@@ -4991,7 +4991,7 @@ Admin Rejection Reason
 
 {/* FIND POSTERS */}
 
-<section className="mt-8 rounded-3xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6">
+<section className="mt-8 rounded-3xl border border-teal-100 bg-white p-5 shadow-sm sm:p-6">
 
 <div>
 
@@ -5026,7 +5026,7 @@ event.target.value as
 | CategoryName
 )
 }
-className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 text-base font-bold text-slate-950 outline-none focus:border-blue-700"
+className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 text-base font-bold text-slate-950 outline-none focus:border-teal-600"
 >
 
 <option value="ALL">
@@ -5071,7 +5071,7 @@ setFilterCompanyId(
 event.target.value
 )
 }
-className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 text-base font-bold text-slate-950 outline-none focus:border-blue-700"
+className="mt-2 w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3.5 text-base font-bold text-slate-950 outline-none focus:border-teal-600"
 >
 
 <option value="ALL">
@@ -5112,7 +5112,7 @@ type="button"
 onClick={
 searchPosters
 }
-className="rounded-xl bg-blue-700 px-7 py-3.5 font-black text-white shadow-md hover:bg-blue-800"
+className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-7 py-3.5 font-black text-white shadow-md hover:from-teal-700 hover:to-cyan-700"
 >
 🔎 Show Posters
 </button>
@@ -5284,7 +5284,7 @@ maskText
 
 </div>
 
-<div className="grid grid-cols-[42%_58%] bg-gradient-to-r from-slate-950 via-blue-950 to-blue-700 p-3 text-white">
+<div className="grid grid-cols-[42%_58%] bg-gradient-to-r from-slate-950 via-teal-950 to-teal-800 p-3 text-white">
 
 <div className="flex flex-col items-start justify-center border-r border-white/25 pr-3">
 
@@ -5338,7 +5338,7 @@ className="max-h-full max-w-full object-contain"
 
 <div className="min-w-0">
 
-<p className="text-[9px] font-black uppercase tracking-wide text-blue-200">
+<p className="text-[9px] font-black uppercase tracking-wide text-teal-200">
 Contact Us
 </p>
 
@@ -5364,7 +5364,7 @@ agentMobile
 {poster.title}
 </h3>
 
-<p className="mt-1 text-sm font-black text-blue-700">
+<p className="mt-1 text-sm font-black text-teal-700">
 {poster.category
 ?.name ||
 "Insurance Poster"}
@@ -5399,13 +5399,13 @@ poster.createdAt
 )}
 
 {!poster.company?.id && (
-<div className="mt-4 rounded-2xl border-2 border-blue-100 bg-blue-50 p-3.5">
+<div className="mt-4 rounded-2xl border-2 border-teal-100 bg-teal-50 p-3.5">
 
 <div className="flex items-center justify-between gap-3">
 
 <div>
 
-<p className="text-[10px] font-black uppercase tracking-wide text-blue-700">
+<p className="text-[10px] font-black uppercase tracking-wide text-teal-700">
 General Poster Personalization
 </p>
 
@@ -5416,7 +5416,7 @@ Choose the company logo for this download.
 </div>
 
 {generalSelectedCompany?.logoUrl && (
-<div className="flex h-14 w-24 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white p-2 shadow-sm">
+<div className="flex h-14 w-24 shrink-0 items-center justify-center rounded-xl border border-teal-100 bg-white p-2 shadow-sm">
 
 <img
 src={
@@ -5448,7 +5448,7 @@ poster.id,
 event.target.value
 )
 }
-className="mt-3 w-full rounded-xl border-2 border-blue-200 bg-white px-3 py-3 text-sm font-black text-slate-950 outline-none focus:border-blue-700"
+className="mt-3 w-full rounded-xl border-2 border-teal-200 bg-white px-3 py-3 text-sm font-black text-slate-950 outline-none focus:border-teal-600"
 >
 
 <option value="NONE">
@@ -5475,7 +5475,7 @@ company.id
 </select>
 
 {generalSelectedCompany ? (
-<p className="mt-2 text-xs font-black text-blue-800">
+<p className="mt-2 text-xs font-black text-teal-800">
 ✓ {generalSelectedCompany.name} logo will be added to the personalized poster.
 </p>
 ) : (
@@ -5550,7 +5550,7 @@ rating
 <div className="mt-3 flex items-center justify-between border-t border-amber-200 pt-3">
 
 {isAdmin ? (
-<p className="text-xs font-black text-blue-800">
+<p className="text-xs font-black text-teal-800">
 ⬇{" "}
 {
 metric.downloadCount
@@ -5603,7 +5603,7 @@ void downloadPoster(
 poster
 )
 }
-className="rounded-xl bg-blue-700 py-3 font-black text-white hover:bg-blue-800 disabled:bg-slate-400"
+className="rounded-xl bg-teal-600 py-3 font-black text-white hover:bg-teal-700 disabled:bg-slate-400"
 >
 {preparingPosterId ===
 poster.id

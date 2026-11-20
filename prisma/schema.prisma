@@ -49,6 +49,7 @@ model User {
   renewalFollowUps         RenewalFollowUp[]
   staffs                   Staff[]
   offices                  Office[]
+  dailyActivities          DailyActivity[]
   StaffAttendance          StaffAttendance[]
   subAgents                SubAgent[]
   supportReplies           SupportMessage[]           @relation("SupportMessageAdmin")
@@ -746,6 +747,7 @@ model Office {
   user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   staff      Staff[]
   attendance StaffAttendance[]
+  activities DailyActivity[]
 
   @@unique([userId, code])
   @@index([userId])
@@ -788,6 +790,8 @@ model Staff {
   office                   Office?                    @relation(fields: [officeId], references: [id], onDelete: SetNull)
   attendance               StaffAttendance[]
   followUpsCreated         FollowUp[]                 @relation("FollowUpCreatedByStaff")
+  activities               DailyActivity[]            @relation("ActivityLoggedByStaff")
+  activitiesReviewed       DailyActivity[]            @relation("ActivityReviewedByStaff")
 
   // Hierarchy / assignment foundation
   supervisedAgents  User[]     @relation("AgentSupervisor")
@@ -1357,6 +1361,80 @@ model LeaveRequest {
   @@index([userId, status])
 }
 
+model MotorRateRule {
+  id String @id @default(cuid())
+
+  insurerKey  String
+  insurerName String
+
+  vehicleType String
+  make        String?
+  model       String?
+  variant     String?
+  fuel        String?
+
+  ccMin Float?
+  ccMax Float?
+  kwMin Float?
+  kwMax Float?
+
+  ageMin Float?
+  ageMax Float?
+
+  zone        String?
+  policyType  String?
+  claimStatus String?
+
+  ncbMin Float?
+  ncbMax Float?
+
+  minIdv         Decimal? @db.Decimal(14, 2)
+  recommendedIdv Decimal? @db.Decimal(14, 2)
+  maxIdv         Decimal? @db.Decimal(14, 2)
+
+  standardDtd    Decimal? @db.Decimal(6, 2)
+  officeMaxDtd   Decimal? @db.Decimal(6, 2)
+  roMaxDtd       Decimal? @db.Decimal(6, 2)
+  odRateOverride Decimal? @db.Decimal(8, 4)
+
+  paPremium           Decimal? @db.Decimal(14, 2)
+  llPaidDriverPremium Decimal? @db.Decimal(14, 2)
+
+  passengerPaRatePer10000 Decimal? @db.Decimal(10, 4)
+  passengerPaMaxCsi       Decimal? @db.Decimal(14, 2)
+
+  pillionPaRatePer10000 Decimal? @db.Decimal(10, 4)
+  pillionPaMaxCsi       Decimal? @db.Decimal(14, 2)
+
+  tpCommission    Decimal? @db.Decimal(6, 2)
+  odCommission    Decimal? @db.Decimal(6, 2)
+  addonCommission Decimal? @db.Decimal(6, 2)
+  paCommission    Decimal? @db.Decimal(6, 2)
+  tdsPercent      Decimal? @db.Decimal(6, 2)
+
+  status String @default("ACTIVE")
+
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+
+  sourceRef String?
+  version   String?
+  priority  Int     @default(100)
+  notes     String?
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([insurerKey, vehicleType, isActive])
+  @@index([effectiveFrom, effectiveTo])
+  @@index([make, model, variant])
+  @@index([zone, policyType])
+  @@index([fuel])
+  @@index([status, isActive])
+}
+
 enum UserRole {
   AGENT
   ADMIN
@@ -1641,4 +1719,145 @@ enum AssignmentActorType {
   SUPERVISOR
   ADMIN
   SYSTEM
+}
+
+model MotorCommissionRule {
+  id String @id @default(cuid())
+
+  insurerKey  String
+  insurerName String
+
+  // DIRECT_AGENT or PORTAL_AGENT
+  channel String @default("DIRECT_AGENT")
+
+  // PRIVATE_CAR or TWO_WHEELER
+  vehicleType String
+
+  // PACKAGE, SAOD, TP_ONLY, NEW_VEHICLE
+  policyType String
+
+  // ICE, EV, HYBRID etc. Null = applies to all
+  fuel String?
+
+  // Null = all India
+  state String?
+
+  // Vehicle engine / power matching
+  ccMin Float?
+  ccMax Float?
+
+  kwMin Float?
+  kwMax Float?
+
+  // Vehicle age in years
+  ageMin Float?
+  ageMax Float?
+
+  // Commission components
+  tpCommission    Decimal? @db.Decimal(6, 2)
+  odCommission    Decimal? @db.Decimal(6, 2)
+  addonCommission Decimal? @db.Decimal(6, 2)
+  paCommission    Decimal? @db.Decimal(6, 2)
+
+  // Used when insurer circular specifies remuneration
+  // against combined/net premium
+  netPremiumCommission Decimal? @db.Decimal(6, 2)
+
+  // Incentive / reward component
+  rewardPercent Decimal? @db.Decimal(6, 2)
+
+  // Long-term / new vehicle structure
+  policyYear      Int?
+  firstYearTpOnly Boolean @default(false)
+
+  // TDS applicable to agent commission
+  tdsPercent Decimal? @db.Decimal(6, 2)
+
+  // Effective period
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+
+  // Source / circular tracking
+  sourceRef String?
+  version   String?
+  notes     String?
+
+  // DRAFT / PENDING_REVIEW / VERIFIED /
+  // SUPERSEDED / INACTIVE
+  status String @default("PENDING_REVIEW")
+
+  // Only verified published rules should be active
+  isActive Boolean @default(false)
+
+  // More specific / preferred rules can receive
+  // a higher priority
+  priority Int @default(100)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([insurerKey, channel, vehicleType, policyType])
+  @@index([insurerKey, vehicleType, isActive])
+  @@index([state])
+  @@index([fuel])
+  @@index([effectiveFrom, effectiveTo])
+  @@index([status, isActive])
+}
+
+enum ActivityType {
+  CLIENT_VISIT
+  PHONE_CALL
+  MEETING
+  DEAL_CLOSURE
+  FOLLOW_UP
+}
+
+enum ActivityOutcome {
+  COMPLETED
+  FOLLOW_UP_NEEDED
+  DEAL_CLOSED
+  RESCHEDULED
+  CANCELLED
+}
+
+model DailyActivity {
+  id              String          @id @default(cuid())
+  userId          String
+  staffId         String?
+  officeId        String?
+  type            ActivityType    @default(CLIENT_VISIT)
+  clientName      String
+  contactPerson   String?
+  contactPhone    String?
+  location        String?
+  date            DateTime        @default(now())
+  time            String?
+  duration        String?
+  outcome         ActivityOutcome @default(COMPLETED)
+  dealValue       Decimal?        @db.Decimal(14, 2)
+  notes           String
+  nextAction      String?
+  nextActionDate  DateTime?
+
+  // Branch Manager Review
+  managerReviewed Boolean         @default(false)
+  managerFeedback String?
+  reviewedById    String?
+  reviewedAt      DateTime?
+
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  staff           Staff?          @relation("ActivityLoggedByStaff", fields: [staffId], references: [id], onDelete: SetNull)
+  office          Office?         @relation(fields: [officeId], references: [id], onDelete: SetNull)
+  reviewedBy      Staff?          @relation("ActivityReviewedByStaff", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([staffId])
+  @@index([officeId])
+  @@index([date])
+  @@index([userId, date])
+  @@index([staffId, date])
+  @@index([officeId, date])
 }

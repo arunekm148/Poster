@@ -1192,13 +1192,13 @@ export default function SubAgentsPage() {
 
       {/* HEADER */}
 
-      <header className="bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 text-white">
+      <header className="bg-gradient-to-r from-slate-950 via-teal-950 to-slate-900 text-white">
 
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-5">
 
           <div>
 
-            <p className="text-xs font-semibold text-blue-200">
+            <p className="text-xs font-semibold text-teal-200">
               {staffLogin
                 ? "Staff Portal"
                 : "Agent Platform"}
@@ -1208,7 +1208,7 @@ export default function SubAgentsPage() {
               Sub Agents
             </h1>
 
-            <p className="mt-1 text-xs text-blue-200">
+            <p className="mt-1 text-xs text-teal-200">
               {staffLogin
                 ? "View the Sub-Agents assigned to you"
                 : "Manage, assign and transfer your Sub-Agent network"}
@@ -1250,7 +1250,7 @@ export default function SubAgentsPage() {
             onClick={() =>
               setFilter("ALL")
             }
-            activeClass="border-blue-300 bg-blue-50"
+            activeClass="border-teal-300 bg-teal-50"
             valueClass="text-slate-950"
           />
 
@@ -1356,7 +1356,7 @@ export default function SubAgentsPage() {
                   ? "Search my Sub-Agents by name, code, mobile or district..."
                   : "Search name, code, mobile, district or Staff..."
               }
-              className="min-w-0 rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-blue-600"
+              className="min-w-0 rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
             />
 
             {!staffLogin && (
@@ -1371,7 +1371,7 @@ export default function SubAgentsPage() {
                     event.target.value
                   )
                 }
-                className="rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-900 outline-none focus:border-blue-600"
+                className="rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-900 outline-none focus:border-teal-600"
               >
                 <option value="">
                   All Staff / Agent Direct
@@ -1654,11 +1654,11 @@ export default function SubAgentsPage() {
 
                             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
 
-                              <div className="rounded-xl border border-blue-100 bg-blue-50 p-3">
-                                <p className="text-[10px] font-black uppercase text-blue-700">
+                              <div className="rounded-xl border border-teal-100 bg-teal-50 p-3">
+                                <p className="text-[10px] font-black uppercase text-teal-700">
                                   Active Policies
                                 </p>
-                                <p className="mt-1 text-xl font-black text-blue-950">
+                                <p className="mt-1 text-xl font-black text-teal-950">
                                   {item.businessSummary.activePolicies}
                                 </p>
                               </div>
@@ -1769,7 +1769,7 @@ export default function SubAgentsPage() {
                                   item
                                 )
                               }
-                              className="rounded-xl bg-blue-700 px-4 py-2 text-xs font-black text-white"
+                              className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2 text-xs font-black text-white hover:from-teal-700 hover:to-cyan-700"
                             >
                               {assigned
                                 ? "Transfer"
@@ -1781,7 +1781,7 @@ export default function SubAgentsPage() {
                             href={`/policies?openSearch=true&search=${encodeURIComponent(
                               item.name
                             )}`}
-                            className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-black text-blue-800"
+                            className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-xs font-black text-teal-800 hover:bg-teal-100"
                           >
                             📄 All Policies
                           </Link>
@@ -1843,7 +1843,7 @@ export default function SubAgentsPage() {
 
                 <div>
 
-                  <p className="text-xs font-black uppercase tracking-wide text-blue-700">
+                  <p className="text-xs font-black uppercase tracking-wide text-teal-700">
                     Sub-Agent Assignment
                   </p>
 
@@ -1964,7 +1964,7 @@ export default function SubAgentsPage() {
 
               </div>
 
-              <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm font-semibold text-blue-800">
+              <div className="rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm font-semibold text-teal-800">
                 Existing policies and historical production are not rewritten. This changes the Sub-Agent's current assignment and saves a permanent transfer-history record.
               </div>
 
@@ -1993,7 +1993,7 @@ export default function SubAgentsPage() {
                 disabled={
                   transferSaving
                 }
-                className="flex-1 rounded-xl bg-blue-700 px-5 py-3 font-black text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex-1 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 font-black text-white hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {transferSaving
                   ? "Saving..."

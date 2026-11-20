@@ -259,7 +259,7 @@ function statusClass(status: string) {
   }
 
   if (status === "UPCOMING") {
-    return "border-blue-200 bg-blue-100 text-blue-800";
+    return "border-teal-200 bg-teal-50 text-teal-800";
   }
 
   if (status === "COLLECTED") {
@@ -1218,8 +1218,8 @@ export default function EmiPage() {
             }
             className={`rounded-2xl border p-4 text-left shadow-sm transition ${
               filter === "MONTH"
-                ? "border-blue-500 bg-blue-50 ring-2 ring-blue-100"
-                : "border-slate-200 bg-white hover:border-blue-300"
+                ? "border-teal-500 bg-teal-50 ring-2 ring-teal-100"
+                : "border-slate-200 bg-white hover:border-teal-300"
             }`}
           >
             <div className="flex items-start justify-between gap-2">
@@ -1232,7 +1232,7 @@ export default function EmiPage() {
               </span>
             </div>
 
-            <p className="mt-3 text-3xl font-extrabold text-blue-800">
+            <p className="mt-3 text-3xl font-extrabold text-teal-800">
               {monthInstallments.length}
             </p>
 
@@ -1364,7 +1364,7 @@ export default function EmiPage() {
             </p>
           </button>
 
-          <div className="col-span-2 rounded-2xl border border-blue-200 bg-white p-4 shadow-sm lg:col-span-1">
+          <div className="col-span-2 rounded-2xl border border-teal-200 bg-white p-4 shadow-sm lg:col-span-1">
             <div className="flex items-start justify-between gap-2">
               <p className="text-xs font-bold text-slate-700">
                 Pending This Month
@@ -1375,7 +1375,7 @@ export default function EmiPage() {
               </span>
             </div>
 
-            <p className="mt-3 text-3xl font-extrabold text-blue-800">
+            <p className="mt-3 text-3xl font-extrabold text-teal-800">
               {pendingThisMonth.length}
             </p>
 
@@ -1415,7 +1415,7 @@ export default function EmiPage() {
                 )
               }
               placeholder="Search by name, mobile, customer ID, policy number..."
-              className="w-full rounded-xl border border-slate-300 bg-white py-3.5 pl-12 pr-4 text-sm font-semibold text-slate-950 placeholder:font-medium placeholder:text-slate-600 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+              className="w-full rounded-xl border border-slate-300 bg-white py-3.5 pl-12 pr-4 text-sm font-semibold text-slate-950 placeholder:font-medium placeholder:text-slate-600 outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
             />
           </div>
 
@@ -1809,7 +1809,7 @@ export default function EmiPage() {
                       {customer.id && (
                         <Link
                           href={`/customers/${customer.id}`}
-                          className="rounded-xl border border-blue-300 bg-blue-50 px-4 py-2.5 text-sm font-extrabold text-blue-800"
+                          className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-sm font-extrabold text-teal-800 hover:bg-teal-100 transition"
                         >
                           View Customer
                         </Link>
@@ -2047,21 +2047,21 @@ export default function EmiPage() {
                     {futureExpanded &&
                       customerFutureRows.length >
                         0 && (
-                        <div className="mt-4 overflow-hidden rounded-2xl border border-blue-300 bg-white">
-                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-200 bg-blue-50 px-4 py-3">
+                        <div className="mt-4 overflow-hidden rounded-2xl border border-teal-200 bg-white">
+                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-teal-100 bg-teal-50 px-4 py-3">
                             <div>
-                              <h4 className="font-extrabold text-blue-950">
+                              <h4 className="font-extrabold text-teal-950">
                                 Future EMI Schedule
                               </h4>
 
-                              <p className="mt-0.5 text-xs font-semibold text-blue-800">
+                              <p className="mt-0.5 text-xs font-semibold text-teal-800">
                                 Not included in
                                 this month&apos;s
                                 total
                               </p>
                             </div>
 
-                            <span className="rounded-lg bg-blue-200 px-3 py-1.5 text-xs font-extrabold text-blue-900">
+                            <span className="rounded-lg bg-teal-100 px-3 py-1.5 text-xs font-extrabold text-teal-900">
                               {
                                 customerFutureRows.length
                               }{" "}
@@ -2146,7 +2146,7 @@ export default function EmiPage() {
                                       </p>
                                     </div>
 
-                                    <span className="rounded-lg border border-blue-300 bg-blue-100 px-3 py-1.5 text-xs font-extrabold text-blue-900">
+                                    <span className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-extrabold text-teal-800">
                                       Upcoming
                                     </span>
                                   </div>
@@ -2208,7 +2208,7 @@ export default function EmiPage() {
           <div className="w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl md:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-blue-700">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-teal-700">
                   EMI Collection
                 </p>
 
@@ -2262,7 +2262,7 @@ export default function EmiPage() {
                   })
                 }
                 placeholder="Example: Customer promised payment tomorrow."
-                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-950 placeholder:text-slate-600 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-950 placeholder:text-slate-600 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
               />
             </div>
 
@@ -2335,7 +2335,7 @@ export default function EmiPage() {
                 onClick={
                   saveFollowUp
                 }
-                className="flex-1 rounded-xl bg-blue-700 px-4 py-3 font-extrabold text-white hover:bg-blue-800 disabled:opacity-50"
+                className="flex-1 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-3 font-extrabold text-white shadow-md shadow-teal-700/20 hover:from-teal-700 hover:to-cyan-700 disabled:opacity-50"
               >
                 {followUpSaving
                   ? "Saving..."
@@ -2374,7 +2374,7 @@ export default function EmiPage() {
             href="/customers/add"
             className="flex flex-col items-center justify-center"
           >
-            <div className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-blue-700 text-2xl font-bold text-white shadow-lg">
+            <div className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-r from-teal-600 to-cyan-600 text-2xl font-bold text-white shadow-lg shadow-teal-700/30">
               +
             </div>
 
@@ -2385,7 +2385,7 @@ export default function EmiPage() {
 
           <Link
             href="/emi"
-            className="flex flex-col items-center justify-center font-extrabold text-blue-800"
+            className="flex flex-col items-center justify-center font-extrabold text-teal-700"
           >
             <span>💳</span>
             <span className="text-xs">

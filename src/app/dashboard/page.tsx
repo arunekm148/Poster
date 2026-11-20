@@ -2767,13 +2767,13 @@ return (
 
 {/* HEADER */}
 
-<header className="overflow-hidden bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 text-white">
+<header className="overflow-hidden bg-gradient-to-r from-slate-950 via-teal-950 to-cyan-950 text-white">
 
 <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
 
 <div>
 
-<p className="text-xs text-blue-200">
+<p className="text-xs text-teal-200">
 Welcome back
 </p>
 
@@ -2782,7 +2782,7 @@ Welcome back
 "Agent"}
 </h1>
 
-<p className="mt-0.5 text-xs text-blue-200">
+<p className="mt-0.5 text-xs text-teal-200">
 {staffSession
 ? String(
 user.role ||
@@ -2811,7 +2811,7 @@ year: "numeric",
 : "Loading date..."}
 </span>
 
-<span className="hidden text-blue-300 sm:inline">
+<span className="hidden text-teal-300 sm:inline">
 •
 </span>
 
@@ -2884,8 +2884,8 @@ option.value
 }
 className={`rounded-lg px-3 py-1.5 text-[11px] font-black transition ${
 active
-? "bg-white text-blue-950 shadow"
-: "text-blue-100 hover:bg-white/10"
+? "bg-white text-teal-950 shadow"
+: "text-teal-100 hover:bg-white/10"
 } disabled:cursor-not-allowed disabled:opacity-60`}
 >
 {option.label}
@@ -2896,7 +2896,7 @@ active
 
 </div>
 
-<div className="text-right text-[10px] font-bold text-blue-200">
+<div className="text-right text-[10px] font-bold text-teal-200">
 {accountModeSaving
 ? "Changing mode..."
 : getAccountModeDescription(
@@ -2956,7 +2956,7 @@ Logout
 
 {announcements.length >
 0 && (
-<div className="border-t border-white/10 bg-blue-900/60">
+<div className="border-t border-white/10 bg-teal-950/80">
 
 <div className="mx-auto flex max-w-7xl items-center overflow-hidden px-4 py-2.5">
 
@@ -2974,7 +2974,7 @@ ADMIN
 
 <div className="relative min-w-0 flex-1 overflow-hidden">
 
-<div className="adminTicker whitespace-nowrap text-sm font-semibold text-blue-50">
+<div className="adminTicker whitespace-nowrap text-sm font-semibold text-teal-50">
 
 {announcements.map(
 (
@@ -3091,7 +3091,7 @@ Manage agents, announcements, companies, posters and support.
 {/* MARKETING CENTRE - MORE SPACE */}
 
 <div
-className={`rounded-3xl bg-gradient-to-r from-slate-950 via-blue-950 to-blue-800 p-5 text-white shadow-lg ${
+className={`rounded-3xl bg-gradient-to-r from-slate-950 via-teal-950 to-cyan-950 p-5 text-white shadow-lg ${
 examModuleSettingLoaded &&
 examModuleEnabled
 ? "lg:col-span-2"
@@ -3103,7 +3103,7 @@ examModuleEnabled
 
 <div className="max-w-2xl">
 
-<p className="text-xs font-black uppercase tracking-wider text-blue-200">
+<p className="text-xs font-black uppercase tracking-wider text-teal-200">
 Marketing Centre
 </p>
 
@@ -3111,11 +3111,11 @@ Marketing Centre
 🎨 Create Insurance Posters
 </h2>
 
-<p className="mt-2 text-sm font-semibold leading-6 text-blue-100">
+<p className="mt-2 text-sm font-semibold leading-6 text-teal-100">
 Create personalised insurance posters for WhatsApp, social media and customer promotions.
 </p>
 
-<div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-blue-100">
+<div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-teal-100">
 <span className="rounded-full bg-white/10 px-3 py-1.5">Motor</span>
 <span className="rounded-full bg-white/10 px-3 py-1.5">Health</span>
 <span className="rounded-full bg-white/10 px-3 py-1.5">Life</span>
@@ -3126,7 +3126,7 @@ Create personalised insurance posters for WhatsApp, social media and customer pr
 
 <Link
 href="/posters?v=20260828"
-className="shrink-0 rounded-xl bg-white px-5 py-3 text-center text-sm font-black text-blue-900 shadow-sm transition hover:bg-blue-50"
+className="shrink-0 rounded-xl bg-white px-5 py-3 text-center text-sm font-black text-teal-950 shadow-sm transition hover:bg-teal-50"
 >
 Browse Posters →
 </Link>
@@ -3340,18 +3340,18 @@ Save
 
 <Link
 href="/policies?openSearch=true"
-className="flex items-center justify-between gap-4 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 p-4 shadow-sm transition hover:border-blue-400 hover:shadow-md"
+className="flex items-center justify-between gap-4 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50/80 to-cyan-50/80 p-4 shadow-sm transition hover:border-teal-400 hover:shadow-md"
 >
 
 <div className="flex min-w-0 items-center gap-3">
 
-<div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-700 text-2xl text-white shadow-sm">
+<div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-r from-teal-600 to-cyan-600 text-2xl text-white shadow-sm">
 🔎
 </div>
 
 <div className="min-w-0">
 
-<p className="text-[10px] font-black uppercase tracking-[0.18em] text-blue-700">
+<p className="text-[10px] font-black uppercase tracking-[0.18em] text-teal-700">
 Policy Search
 </p>
 
@@ -3367,7 +3367,7 @@ Customer name • Policy number • Vehicle number • Mobile • Company • Su
 
 </div>
 
-<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-700 font-black text-white">
+<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-600 font-black text-white">
 →
 </div>
 
@@ -3426,25 +3426,46 @@ View List →
 {canUseStaff && (
 <Link
 href="/staff"
-className="rounded-2xl border border-blue-200 bg-blue-50 p-4 shadow-sm transition hover:border-blue-400 hover:shadow-md"
+className="rounded-2xl border border-cyan-200 bg-cyan-50/70 p-4 shadow-sm transition hover:border-cyan-400 hover:shadow-md"
 >
 <div className="text-2xl">
 👨‍💼
 </div>
 
-<p className="mt-2 text-xs font-semibold text-blue-700">
+<p className="mt-2 text-xs font-semibold text-cyan-800">
 Staff & Attendance
 </p>
 
-<p className="text-lg font-black text-blue-950">
+<p className="text-lg font-black text-cyan-950">
 Manage Staff & Attendance
 </p>
 
-<p className="mt-1 text-[10px] font-bold text-blue-600">
+<p className="mt-1 text-[10px] font-bold text-cyan-700">
 Add / Edit Staff • Attendance →
 </p>
 </Link>
 )}
+
+<Link
+href="/activities"
+className="rounded-2xl border border-indigo-200 bg-indigo-50/80 p-4 shadow-sm transition hover:border-indigo-400 hover:shadow-md"
+>
+<div className="text-2xl">
+📋
+</div>
+
+<p className="mt-2 text-xs font-semibold text-indigo-700">
+Daily Activities
+</p>
+
+<p className="text-lg font-black text-indigo-950">
+Daily Activity Tracker
+</p>
+
+<p className="mt-1 text-[10px] font-bold text-indigo-600">
+Client Visits • Calls • Branch Oversight →
+</p>
+</Link>
 
 <Link
 href="/policies"
@@ -3514,7 +3535,7 @@ totalPremium
 
 <div>
 
-<p className="text-xs font-black uppercase tracking-wider text-blue-700">
+<p className="text-xs font-black uppercase tracking-wider text-teal-700">
 Business Performance
 </p>
 
@@ -3540,7 +3561,7 @@ setBusinessFilter(
 className={`rounded-xl px-4 py-2 text-xs font-black ${
 businessFilter ===
 "ALL"
-? "bg-blue-700 text-white"
+? "bg-teal-600 text-white shadow-xs"
 : "text-slate-600"
 }`}
 >
@@ -3557,7 +3578,7 @@ setBusinessFilter(
 className={`rounded-xl px-4 py-2 text-xs font-black ${
 businessFilter ===
 "HEALTH"
-? "bg-blue-700 text-white"
+? "bg-teal-600 text-white shadow-xs"
 : "text-slate-600"
 }`}
 >
@@ -3574,7 +3595,7 @@ setBusinessFilter(
 className={`rounded-xl px-4 py-2 text-xs font-black ${
 businessFilter ===
 "MOTOR"
-? "bg-blue-700 text-white"
+? "bg-teal-600 text-white shadow-xs"
 : "text-slate-600"
 }`}
 >
@@ -3616,7 +3637,7 @@ businessMetrics.thisMonthPremium
 count={
 businessMetrics.monthPolicyCount
 }
-valueClass="text-blue-700"
+valueClass="text-teal-700"
 />
 
 <PerformanceCard
@@ -3677,7 +3698,7 @@ className="rounded-2xl border bg-white p-3 text-center shadow-sm"
 New Enquiries
 </p>
 
-<p className="text-xl font-black text-blue-700">
+<p className="text-xl font-black text-teal-700">
 {dashboardLoading
 ? "..."
 : newEnquiries.length}
@@ -3715,7 +3736,7 @@ className="rounded-2xl border bg-white p-3 text-center shadow-sm"
 Today Follow-ups
 </p>
 
-<p className="text-xl font-black text-blue-700">
+<p className="text-xl font-black text-teal-700">
 {dashboardLoading
 ? "..."
 : todayFollowUps.length}
@@ -3826,13 +3847,13 @@ emiDueAmount
 
 </div>
 
-<div className="rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50 to-indigo-50 p-5 shadow-sm">
+<div className="rounded-3xl border border-teal-100 bg-gradient-to-br from-teal-50/70 to-cyan-50/60 p-5 shadow-sm">
 
 <div className="flex items-start justify-between">
 
 <div>
 
-<p className="text-xs font-black uppercase text-blue-700">
+<p className="text-xs font-black uppercase text-teal-700">
 Renewal Information
 </p>
 
@@ -3844,7 +3865,7 @@ Renewal Information
 
 <Link
 href="/renewals"
-className="text-xs font-black text-blue-700"
+className="text-xs font-black text-teal-700 hover:text-teal-900"
 >
 View All →
 </Link>
@@ -3873,7 +3894,7 @@ Due in 30 Days
 Pending This FY
 </p>
 
-<p className="mt-1 text-lg font-black text-blue-800">
+<p className="mt-1 text-lg font-black text-teal-800">
 {dashboardLoading
 ? "..."
 : formatMoney(
@@ -3903,7 +3924,7 @@ allBusinessMetrics.renewalPendingFy
 
 <Link
 href="/follow-ups"
-className="text-xs font-black text-blue-700"
+className="text-xs font-black text-teal-700 hover:text-teal-900"
 >
 View All
 </Link>
@@ -3977,7 +3998,7 @@ className="rounded-2xl border bg-slate-50 p-3"
 
 <Link
 href="/customers"
-className="text-xs font-black text-blue-700"
+className="text-xs font-black text-teal-700 hover:text-teal-900"
 >
 View All
 </Link>
@@ -4041,7 +4062,7 @@ customer.name
 }
 </p>
 
-<p className="text-xs font-semibold text-blue-700">
+<p className="text-xs font-semibold text-teal-700">
 {formatBirthday(
 customer.dateOfBirth
 )}
@@ -4089,7 +4110,7 @@ Enquiry
 
 <Link
 href="/customers/add"
-className="rounded-2xl bg-blue-700 p-3 text-center text-white"
+className="rounded-2xl bg-teal-600 hover:bg-teal-700 p-3 text-center text-white transition shadow-sm"
 >
 <div className="text-xl">
 ➕
@@ -4130,13 +4151,13 @@ Search Policy
 
 <Link
 href="/policies/add"
-className="rounded-2xl border border-blue-200 bg-blue-50 p-3 text-center shadow-sm"
+className="rounded-2xl border border-teal-200 bg-teal-50 p-3 text-center shadow-sm transition hover:border-teal-400"
 >
 <div className="text-xl">
 📄
 </div>
 
-<p className="mt-1 text-xs font-bold text-blue-800">
+<p className="mt-1 text-xs font-bold text-teal-800">
 Policy
 </p>
 </Link>
@@ -4195,7 +4216,7 @@ setSupportOpen(
 true
 )
 }
-className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-blue-700 px-4 py-3 font-black text-white shadow-2xl transition hover:bg-blue-800 md:bottom-6 md:right-6"
+className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-3 font-black text-white shadow-2xl transition hover:from-teal-700 hover:to-cyan-700 md:bottom-6 md:right-6"
 >
 
 <span className="text-xl">
@@ -4217,7 +4238,7 @@ Admin Support
 
 {/* CHAT HEADER */}
 
-<div className="flex items-center justify-between bg-gradient-to-r from-slate-950 via-blue-950 to-blue-800 px-5 py-4 text-white">
+<div className="flex items-center justify-between bg-gradient-to-r from-slate-950 via-teal-950 to-cyan-900 px-5 py-4 text-white">
 
 <div className="flex items-center gap-3">
 
@@ -4231,7 +4252,7 @@ Admin Support
 Admin Support
 </p>
 
-<p className="text-xs text-blue-200">
+<p className="text-xs text-teal-200">
 Help & Feature Requests
 </p>
 
@@ -4269,17 +4290,17 @@ Loading messages...
 </div>
 ) : supportMessages.length ===
 0 ? (
-<div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-center">
+<div className="rounded-xl border border-teal-200 bg-teal-50 p-4 text-center">
 
 <div className="text-2xl">
 💬
 </div>
 
-<p className="mt-2 text-sm font-black text-blue-900">
+<p className="mt-2 text-sm font-black text-teal-950">
 Start a conversation with Admin
 </p>
 
-<p className="mt-1 text-xs font-semibold text-blue-700">
+<p className="mt-1 text-xs font-semibold text-teal-700">
 Send questions, suggestions or feature requests.
 </p>
 
@@ -4305,7 +4326,7 @@ item.sender ===
 className={`max-w-[82%] rounded-2xl px-4 py-3 ${
 item.sender ===
 "AGENT"
-? "rounded-br-md bg-blue-700 text-white"
+? "rounded-br-md bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-xs"
 : "rounded-bl-md border bg-white text-slate-900"
 }`}
 >
@@ -4320,7 +4341,7 @@ item.message
 className={`mt-1 text-[10px] ${
 item.sender ===
 "AGENT"
-? "text-blue-200"
+? "text-teal-100"
 : "text-slate-400"
 }`}
 >
@@ -4373,7 +4394,7 @@ placeholder="Type your message to Admin..."
 rows={
 2
 }
-className="min-h-[46px] flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+className="min-h-[46px] flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-950 outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
 />
 
 <button
@@ -4385,7 +4406,7 @@ disabled={
 supportSending ||
 !supportText.trim()
 }
-className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-xl text-white disabled:cursor-not-allowed disabled:opacity-40"
+className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 text-xl text-white hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:opacity-40"
 >
 {supportSending
 ? "…"
@@ -4413,7 +4434,7 @@ Enter to send · Shift + Enter for new line
 
 <Link
 href="/dashboard"
-className="flex flex-col items-center justify-center text-blue-700"
+className="flex flex-col items-center justify-center text-teal-700 font-bold"
 >
 <span>
 🏠
@@ -4441,7 +4462,7 @@ Enquiry
 href="/customers/add"
 className="flex flex-col items-center justify-center"
 >
-<div className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-blue-700 text-2xl text-white">
+<div className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-r from-teal-600 to-cyan-600 text-2xl text-white shadow-md shadow-teal-500/30">
 +
 </div>
 

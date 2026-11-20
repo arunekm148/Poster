@@ -738,7 +738,7 @@ export default function AdminPosterApprovalPage() {
 
           <Link
             href="/login"
-            className="mt-6 inline-block rounded-xl bg-blue-700 px-6 py-3 font-black text-white"
+            className="mt-6 inline-block rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-3 font-black text-white"
           >
             Login
           </Link>
@@ -758,7 +758,7 @@ export default function AdminPosterApprovalPage() {
 
       {/* HEADER */}
 
-      <header className="bg-gradient-to-r from-slate-950 via-blue-950 to-violet-900 text-white">
+      <header className="bg-gradient-to-r from-slate-950 via-teal-950 to-slate-900 text-white">
 
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
 
@@ -773,7 +773,7 @@ export default function AdminPosterApprovalPage() {
 
             <div>
 
-              <p className="text-xs font-black uppercase tracking-widest text-blue-300">
+              <p className="text-xs font-black uppercase tracking-widest text-teal-300">
                 Master Admin
               </p>
 
@@ -781,7 +781,7 @@ export default function AdminPosterApprovalPage() {
                 Poster Approval Centre
               </h1>
 
-              <p className="mt-1 text-sm font-semibold text-blue-200">
+              <p className="mt-1 text-sm font-semibold text-teal-200">
                 Review agent uploads and approve contributor credit
               </p>
 
@@ -803,7 +803,7 @@ export default function AdminPosterApprovalPage() {
               onClick={() =>
                 void loadPosters()
               }
-              className="rounded-xl bg-white px-4 py-3 text-sm font-black text-blue-900"
+              className="rounded-xl bg-white px-4 py-3 text-sm font-black text-teal-900"
             >
               ↻ Refresh
             </button>
@@ -868,7 +868,7 @@ export default function AdminPosterApprovalPage() {
         {/* MESSAGE */}
 
         {message && (
-          <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 font-bold text-blue-900">
+          <div className="mt-5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 font-bold text-teal-900">
             {message}
           </div>
         )}
@@ -890,7 +890,7 @@ export default function AdminPosterApprovalPage() {
               )
             }
             placeholder="Search poster, contributor, phone or company"
-            className="w-full rounded-xl border-2 border-slate-300 px-4 py-3 font-semibold outline-none focus:border-blue-700"
+            className="w-full rounded-xl border-2 border-slate-300 px-4 py-3 font-semibold outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
           />
 
         </section>
@@ -1215,7 +1215,7 @@ export default function AdminPosterApprovalPage() {
                             }
                             target="_blank"
                             rel="noreferrer"
-                            className="mt-4 inline-block text-xs font-black text-blue-700 underline"
+                            className="mt-4 inline-block text-xs font-black text-teal-700 underline"
                           >
                             Open Original Image
                           </a>

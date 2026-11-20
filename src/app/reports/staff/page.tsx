@@ -39,7 +39,7 @@ export default function StaffReportsPage() {
           </Link>
 
           <div>
-            <p className="text-xs font-black uppercase text-blue-700">
+            <p className="text-xs font-black uppercase text-teal-700">
               Reports
             </p>
 

@@ -532,18 +532,18 @@ export default function RegisterPage() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 px-4 py-8 text-slate-950">
       <div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-blue-600/20 blur-3xl" />
-      <div className="pointer-events-none absolute -right-32 bottom-20 h-80 w-80 rounded-full bg-cyan-500/20 blur-3xl" />
-      <div className="pointer-events-none absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 rounded-full bg-indigo-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-32 bottom-20 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
+      <div className="pointer-events-none absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 rounded-full bg-blue-500/10 blur-3xl" />
 
       <div className="relative z-10 mx-auto w-full max-w-3xl">
         <div className="mb-5 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-bold text-white backdrop-blur">
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-950/60 px-4 py-2 text-sm font-bold text-blue-200 backdrop-blur">
             🛡️ Agent Platform
           </div>
         </div>
 
         <div className="overflow-hidden rounded-3xl border border-white/20 bg-white shadow-2xl">
-          <div className="border-b border-slate-200 bg-gradient-to-r from-blue-50 via-white to-cyan-50 px-6 py-7 text-center sm:px-8">
+          <div className="border-b border-slate-200 bg-gradient-to-r from-blue-50 via-white to-indigo-50 px-6 py-7 text-center sm:px-8">
             <div className="text-5xl">🛡️</div>
             <h1 className="mt-3 text-3xl font-black text-slate-950">Agent Self Registration</h1>
             <p className="mt-2 text-sm font-semibold text-slate-600">Create your Agent Platform account</p>
@@ -559,7 +559,7 @@ export default function RegisterPage() {
                 placeholder="Enter full name"
                 autoComplete="name"
                 required
-                className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+                className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
               />
             </div>
 
@@ -577,7 +577,7 @@ export default function RegisterPage() {
                   placeholder="10 digit mobile"
                   autoComplete="tel"
                   required
-                  className="w-full rounded-r-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+                  className="w-full rounded-r-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
                 />
               </div>
               <p className="mt-2 text-xs font-semibold text-slate-500">Mobile number must be unique.</p>
@@ -592,7 +592,7 @@ export default function RegisterPage() {
                 placeholder="Enter email"
                 autoComplete="email"
                 required
-                className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+                className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
               />
               <p className="mt-2 text-xs font-semibold text-slate-500">Used for account recovery and registration communication.</p>
             </div>
@@ -608,7 +608,7 @@ export default function RegisterPage() {
                   setDistrict("");
                 }}
                 required
-                className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+                className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
               >
                 {stateNames.map((stateName) => (
                   <option key={stateName} value={stateName}>{stateName}</option>
@@ -624,7 +624,7 @@ export default function RegisterPage() {
                 value={district}
                 onChange={(event) => setDistrict(event.target.value)}
                 required
-                className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+                className="mt-2 w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 text-base font-semibold text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
               >
                 <option value="">Select District</option>
                 {availableDistricts.map((item) => (
@@ -645,7 +645,7 @@ export default function RegisterPage() {
                   minLength={6}
                   autoComplete="new-password"
                   required
-                  className="w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 pr-14 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+                  className="w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 pr-14 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
                 />
                 <button
                   type="button"
@@ -670,12 +670,12 @@ export default function RegisterPage() {
                   minLength={6}
                   autoComplete="new-password"
                   required
-                  className="w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 pr-14 text-base font-semibold text-slate-950 caret-blue-700 placeholder:text-slate-500 outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100"
+                  className="w-full rounded-xl border border-slate-400 bg-white px-4 py-3.5 pr-14 text-base font-semibold text-slate-950 caret-teal-700 placeholder:text-slate-500 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((current) => !current)}
-                  aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                  aria-label={showConfirmPassword ? "Hide password" : "Show confirm password"}
                   title={showConfirmPassword ? "Hide password" : "Show password"}
                   className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-xl hover:bg-slate-100"
                 >
@@ -701,7 +701,7 @@ export default function RegisterPage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="mt-2 w-full rounded-xl border-2 border-dashed border-blue-300 bg-blue-50 px-4 py-5 font-black text-blue-800 transition hover:bg-blue-100"
+                  className="mt-2 w-full rounded-xl border-2 border-dashed border-teal-300 bg-teal-50 px-4 py-5 font-black text-teal-800 transition hover:bg-teal-100"
                 >
                   📷 Choose Photo / Logo
                 </button>
@@ -724,7 +724,7 @@ export default function RegisterPage() {
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-black text-white hover:bg-blue-800"
+                          className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-black text-white hover:bg-teal-700"
                         >
                           Change Photo
                         </button>
@@ -759,7 +759,7 @@ export default function RegisterPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-xl bg-gradient-to-r from-blue-700 to-slate-900 p-3.5 font-black text-white shadow-lg transition hover:from-blue-800 hover:to-slate-950 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 p-3.5 font-black text-white shadow-lg shadow-blue-900/20 transition hover:from-blue-700 hover:to-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? "Creating Account..." : "Create Account"}
               </button>
@@ -768,7 +768,7 @@ export default function RegisterPage() {
 
           <div className="border-t border-slate-200 bg-slate-50 px-6 py-5 text-center">
             <span className="font-semibold text-slate-600">Already registered? </span>
-            <a href="/login" className="font-black text-blue-700">Login</a>
+            <a href="/login" className="font-black text-blue-700 hover:underline">Login</a>
           </div>
         </div>
       </div>
@@ -844,7 +844,7 @@ export default function RegisterPage() {
                     step="0.01"
                     value={zoom}
                     onChange={(event) => handleZoomChange(Number(event.target.value))}
-                    className="w-full accent-blue-700"
+                    className="w-full accent-blue-600"
                   />
                   <span className="text-xl font-black">+</span>
                 </div>
@@ -867,7 +867,7 @@ export default function RegisterPage() {
                   type="button"
                   disabled={!naturalWidth || !naturalHeight}
                   onClick={() => void useCroppedPhoto()}
-                  className="rounded-xl bg-blue-700 px-4 py-3 font-black text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+                  className="rounded-xl bg-blue-600 px-4 py-3 font-black text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400"
                 >
                   ✓ Use Cropped Photo
                 </button>

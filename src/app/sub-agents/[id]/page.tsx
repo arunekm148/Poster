@@ -780,13 +780,13 @@ export default function SubAgentDetailsPage() {
 
       {/* HEADER */}
 
-      <header className="bg-gradient-to-r from-slate-950 via-violet-950 to-blue-950 text-white">
+      <header className="bg-gradient-to-r from-slate-950 via-teal-950 to-slate-900 text-white">
 
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-5">
 
           <div>
 
-            <p className="text-xs font-bold text-violet-200">
+            <p className="text-xs font-bold text-teal-200">
               Sub Agent Management
             </p>
 
@@ -813,7 +813,7 @@ export default function SubAgentDetailsPage() {
         {/* PROFILE                                                            */}
         {/* ------------------------------------------------------------------ */}
 
-        <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-violet-700 via-indigo-700 to-blue-700 text-white shadow-lg">
+        <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-teal-800 via-teal-700 to-cyan-700 text-white shadow-lg">
 
           <div className="p-5 sm:p-6">
 
@@ -855,14 +855,14 @@ export default function SubAgentDetailsPage() {
                   </div>
 
                   {subAgent.code && (
-                    <p className="mt-1 text-sm font-bold text-violet-100">
+                    <p className="mt-1 text-sm font-bold text-teal-100">
                       Code:{" "}
                       {subAgent.code}
                     </p>
                   )}
 
                   {subAgent.phone && (
-                    <p className="mt-1 text-sm text-blue-100">
+                    <p className="mt-1 text-sm text-teal-100">
                       +91{" "}
                       {cleanPhone(
                         subAgent.phone
@@ -924,7 +924,7 @@ export default function SubAgentDetailsPage() {
 
               <div>
 
-                <p className="text-xs font-black uppercase tracking-wider text-blue-700">
+                <p className="text-xs font-black uppercase tracking-wider text-teal-700">
                   Business Summary
                 </p>
 
@@ -945,7 +945,7 @@ export default function SubAgentDetailsPage() {
                   href={`/policies?openSearch=true&search=${encodeURIComponent(
                     subAgent.name
                   )}`}
-                  className="rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-black text-white"
+                  className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2.5 text-xs font-black text-white hover:from-teal-700 hover:to-cyan-700"
                 >
                   📄 All Policies
                 </Link>
@@ -980,7 +980,7 @@ export default function SubAgentDetailsPage() {
                   subAgent.businessSummary.activePolicies
                 )}
                 helper={`${subAgent.businessSummary.totalPolicies} total`}
-                className="border-blue-100 bg-blue-50 text-blue-900"
+                className="border-teal-100 bg-teal-50 text-teal-900"
               />
 
               <SummaryMetric
@@ -1368,7 +1368,7 @@ export default function SubAgentDetailsPage() {
               href={`/customers/add?subAgentId=${encodeURIComponent(
                 subAgent.id
               )}`}
-              className="rounded-xl bg-blue-700 px-5 py-3 text-center text-sm font-black text-white"
+              className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 text-center text-sm font-black text-white hover:from-teal-700 hover:to-cyan-700"
             >
               + Add Customer
             </Link>
@@ -1389,7 +1389,7 @@ export default function SubAgentDetailsPage() {
               className={`rounded-2xl border p-4 text-left shadow-sm ${
                 statusFilter ===
                 "ALL"
-                  ? "border-blue-300 bg-blue-50"
+                  ? "border-teal-300 bg-teal-50"
                   : "bg-white"
               }`}
             >
@@ -1470,7 +1470,7 @@ export default function SubAgentDetailsPage() {
                 )
               }
               placeholder="Search customer ID, name, mobile, email..."
-              className="w-full rounded-xl border-2 border-slate-200 px-4 py-3 text-sm font-semibold text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+              className="w-full rounded-xl border-2 border-slate-200 px-4 py-3 text-sm font-semibold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
             />
 
           </div>
@@ -1497,7 +1497,7 @@ export default function SubAgentDetailsPage() {
                 href={`/customers/add?subAgentId=${encodeURIComponent(
                   subAgent.id
                 )}`}
-                className="mt-5 inline-block rounded-xl bg-blue-700 px-5 py-3 text-sm font-black text-white"
+                className="mt-5 inline-block rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 text-sm font-black text-white hover:from-teal-700 hover:to-cyan-700"
               >
                 + Add First Customer
               </Link>
@@ -1536,7 +1536,7 @@ export default function SubAgentDetailsPage() {
 
                         <div className="flex min-w-0 items-start gap-3">
 
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 font-black text-blue-800">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-teal-100 font-black text-teal-800">
 
                             {customer.name
                               ?.charAt(0)
@@ -1568,7 +1568,7 @@ export default function SubAgentDetailsPage() {
                             </div>
 
                             {customer.customerId && (
-                              <p className="mt-1 text-xs font-black text-blue-700">
+                              <p className="mt-1 text-xs font-black text-teal-700">
                                 Customer ID:{" "}
                                 {customer.customerId}
                               </p>
@@ -1668,7 +1668,7 @@ export default function SubAgentDetailsPage() {
                               )}&subAgentId=${encodeURIComponent(
                                 subAgent.id
                               )}`}
-                              className="rounded-xl bg-blue-700 px-3 py-2.5 text-xs font-black text-white"
+                              className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-3 py-2.5 text-xs font-black text-white hover:from-teal-700 hover:to-cyan-700"
                             >
                               + Add Policy
                             </Link>

@@ -2011,6 +2011,13 @@ export default function StaffPage() {
           </Link>
 
           <Link
+            href="/activities"
+            className="rounded-xl bg-indigo-700 px-4 py-2.5 text-xs font-black text-white"
+          >
+            📋 Daily Activity Tracker
+          </Link>
+
+          <Link
             href="/staff/offices"
             className="rounded-xl bg-cyan-700 px-4 py-2.5 text-xs font-black text-white"
           >

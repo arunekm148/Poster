@@ -69,7 +69,7 @@ export default function ReportsPage() {
             </Link>
 
             <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-blue-700">
+              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-teal-700">
                 Management
               </p>
 
@@ -88,16 +88,18 @@ export default function ReportsPage() {
       {/* CONTENT */}
       <section className="mx-auto max-w-7xl px-4 py-6">
         {/* HERO */}
-        <div className="rounded-3xl bg-blue-800 p-6 text-white shadow-lg">
-          <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-100">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-teal-950 to-slate-950 p-6 text-white shadow-xl shadow-teal-950/20 border border-teal-500/20">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-teal-500/20 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-10 right-20 h-32 w-32 rounded-full bg-cyan-500/20 blur-2xl" />
+          <p className="relative text-xs font-black uppercase tracking-[0.18em] text-cyan-400">
             Agents India
           </p>
 
-          <h2 className="mt-2 text-2xl font-black">
+          <h2 className="relative mt-2 text-2xl font-black">
             Complete Reports Centre
           </h2>
 
-          <p className="mt-2 max-w-3xl text-sm font-semibold text-blue-100">
+          <p className="relative mt-2 max-w-3xl text-sm font-semibold text-teal-100/90">
             Policy, Staff-wise, Sub-Agent-wise, company,
             customer, renewal, attendance, enquiry and
             income reporting from one place.
@@ -110,13 +112,13 @@ export default function ReportsPage() {
             <Link
               key={report.href}
               href={report.href}
-              className="group rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-300 hover:shadow-md"
+              className="group rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-teal-400 hover:shadow-md"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-2xl transition group-hover:bg-blue-50">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-2xl transition group-hover:bg-teal-50">
                 {report.icon}
               </div>
 
-              <h3 className="mt-4 text-lg font-black text-slate-950">
+              <h3 className="mt-4 text-lg font-black text-slate-950 group-hover:text-teal-950 transition">
                 {report.title}
               </h3>
 
@@ -124,7 +126,7 @@ export default function ReportsPage() {
                 {report.description}
               </p>
 
-              <p className="mt-4 text-xs font-black text-blue-700">
+              <p className="mt-4 text-xs font-black text-teal-700 transition group-hover:translate-x-1">
                 Open Report →
               </p>
             </Link>

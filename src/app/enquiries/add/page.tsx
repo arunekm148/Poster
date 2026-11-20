@@ -340,7 +340,7 @@ function AddEnquiryContent() {
         </button>
 
         <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-          <p className="text-xs font-black uppercase tracking-wider text-blue-700">
+          <p className="text-xs font-black uppercase tracking-wider text-teal-700">
             Quick Lead Entry
           </p>
 
@@ -435,7 +435,7 @@ function AddEnquiryContent() {
             <button
               type="submit"
               disabled={!canSave}
-              className="w-full rounded-xl bg-blue-700 px-5 py-3.5 font-black text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3.5 font-black text-white shadow-md shadow-teal-700/20 hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save Enquiry"}
             </button>
@@ -447,7 +447,7 @@ function AddEnquiryContent() {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-950 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+  "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100";
 
 function Field({
   label,
@@ -483,8 +483,8 @@ function LeadTypeButton({
       onClick={onClick}
       className={`rounded-2xl border p-4 text-left transition ${
         active
-          ? "border-blue-500 bg-blue-50 ring-2 ring-blue-100"
-          : "border-slate-200 bg-white hover:border-blue-300"
+          ? "border-teal-500 bg-teal-50 ring-2 ring-teal-100"
+          : "border-slate-200 bg-white hover:border-teal-300"
       }`}
     >
       <div className="text-2xl">{icon}</div>

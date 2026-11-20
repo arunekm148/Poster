@@ -434,7 +434,7 @@ function statusClass(
     status ===
       "CONTACTED"
   ) {
-    return "bg-blue-100 text-blue-800";
+    return "bg-teal-100 text-teal-800";
   }
 
   return "bg-orange-100 text-orange-800";
@@ -1072,7 +1072,7 @@ export default function RenewalFollowUpsPage() {
 
             <div>
 
-              <p className="text-xs font-black uppercase tracking-wider text-blue-700">
+              <p className="text-xs font-black uppercase tracking-wider text-teal-700">
                 Renewal Management
               </p>
 
@@ -1196,7 +1196,7 @@ export default function RenewalFollowUpsPage() {
               )
             }
             placeholder="Search customer, mobile, policy number, company..."
-            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-black outline-none focus:border-blue-600"
+            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-black outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
           />
 
         </div>
@@ -1308,7 +1308,7 @@ export default function RenewalFollowUpsPage() {
                         </div>
 
                         {customer?.customerId && (
-                          <p className="mt-1 text-xs font-bold text-blue-700">
+                          <p className="mt-1 text-xs font-bold text-teal-700">
                             {
                               customer.customerId
                             }
@@ -1333,7 +1333,7 @@ export default function RenewalFollowUpsPage() {
                               : expiryDays <=
                                 30
                               ? "bg-orange-100 text-orange-800"
-                              : "bg-blue-100 text-blue-800"
+                              : "bg-teal-100 text-teal-800"
                           }`}
                         >
                           {expiryDays <
@@ -1416,9 +1416,9 @@ export default function RenewalFollowUpsPage() {
 
                     {/* AGENT REMARK */}
 
-                    <div className="mt-3 rounded-xl border border-blue-100 bg-blue-50 p-3">
+                    <div className="mt-3 rounded-xl border border-teal-100 bg-teal-50 p-3">
 
-                      <p className="text-xs font-black uppercase text-blue-700">
+                      <p className="text-xs font-black uppercase text-teal-700">
                         Agent Follow-up Remark
                       </p>
 
@@ -1489,7 +1489,7 @@ export default function RenewalFollowUpsPage() {
                           href={`/policies/add?renewFrom=${encodeURIComponent(
                             policy.id
                           )}`}
-                          className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-black text-white"
+                          className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2 text-sm font-black text-white hover:from-teal-700 hover:to-cyan-700"
                         >
                           🔄 Renew Policy
                         </Link>
@@ -1523,7 +1523,7 @@ export default function RenewalFollowUpsPage() {
 
                   <Link
                     href="/renewals"
-                    className="mt-4 inline-block rounded-xl bg-blue-700 px-5 py-3 text-sm font-black text-white"
+                    className="mt-4 inline-block rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 text-sm font-black text-white hover:from-teal-700 hover:to-cyan-700"
                   >
                     View Policy Renewals
                   </Link>
@@ -1831,7 +1831,7 @@ export default function RenewalFollowUpsPage() {
                   disabled={
                     saving
                   }
-                  className="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-black text-white disabled:opacity-50"
+                  className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-2.5 text-sm font-black text-white hover:from-teal-700 hover:to-cyan-700 disabled:opacity-50"
                 >
                   {saving
                     ? "Saving..."
@@ -1874,7 +1874,7 @@ function SummaryCard({
       }
       className={`rounded-2xl border p-4 text-left shadow-sm ${
         active
-          ? "border-blue-400 bg-blue-50"
+          ? "border-teal-400 bg-teal-50"
           : "border-slate-200 bg-white"
       }`}
     >

@@ -631,7 +631,7 @@ function getActionStyle(
       return "bg-red-100 text-red-800";
 
     case "CONTINUE":
-      return "bg-blue-100 text-blue-800";
+      return "bg-teal-100 text-teal-800";
 
     default:
       break;
@@ -1251,7 +1251,7 @@ export default function FollowUpsPage() {
 
           <Link
             href="/enquiries"
-            className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-black text-white"
+            className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2.5 text-sm font-black text-white hover:from-teal-700 hover:to-cyan-700 transition"
           >
             Enquiries
           </Link>
@@ -1294,7 +1294,7 @@ export default function FollowUpsPage() {
               value={
                 groups.length
               }
-              valueClass="text-blue-700"
+              valueClass="text-teal-700"
             />
 
             <SummaryCard
@@ -1340,7 +1340,7 @@ export default function FollowUpsPage() {
               )
             }
             placeholder="Search customer, mobile, remark, staff or Agent..."
-            className="w-full rounded-xl border border-slate-200 px-4 py-3 font-semibold outline-none focus:border-blue-500"
+            className="w-full rounded-xl border border-slate-200 px-4 py-3 font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
           />
 
         </div>
@@ -1448,7 +1448,7 @@ export default function FollowUpsPage() {
                               </h2>
 
                               {latest.customer?.customerId && (
-                                <span className="rounded-lg bg-blue-100 px-2 py-1 text-xs font-black text-blue-800">
+                                <span className="rounded-lg bg-teal-100 px-2 py-1 text-xs font-black text-teal-800">
                                   {
                                     latest.customer.customerId
                                   }
@@ -1460,7 +1460,7 @@ export default function FollowUpsPage() {
                                   leadType ===
                                   "SUB_AGENT"
                                     ? "bg-violet-100 text-violet-800"
-                                    : "bg-blue-100 text-blue-800"
+                                    : "bg-teal-100 text-teal-800"
                                 }`}
                               >
                                 {leadType ===
@@ -1639,7 +1639,7 @@ export default function FollowUpsPage() {
                                             : history.createdByType ===
                                                 "STAFF"
                                               ? "bg-violet-100 text-violet-800"
-                                              : "bg-blue-100 text-blue-800"
+                                              : "bg-teal-100 text-teal-800"
                                         }`}
                                       >
                                         {getCreatorType(
@@ -1773,7 +1773,7 @@ export default function FollowUpsPage() {
                           {group.enquiryId && (
                             <Link
                               href={`/enquiries/${group.enquiryId}`}
-                              className="rounded-xl border border-blue-300 bg-blue-50 px-4 py-2.5 text-sm font-black text-blue-800"
+                              className="rounded-xl border border-teal-300 bg-teal-50 px-4 py-2.5 text-sm font-black text-teal-800 hover:bg-teal-100 transition"
                             >
                               👁 View Enquiry
                             </Link>
@@ -1811,7 +1811,7 @@ export default function FollowUpsPage() {
                                       "CONTINUE"
                                     )
                                   }
-                                  className="rounded-xl bg-blue-100 px-3 py-3 text-sm font-black text-blue-800"
+                                  className="rounded-xl bg-teal-100 px-3 py-3 text-sm font-black text-teal-800 hover:bg-teal-200 transition"
                                 >
                                   📅 Continue
                                 </button>
@@ -2248,7 +2248,7 @@ function ActionModal({
 
             <div>
 
-              <p className="text-xs font-black uppercase tracking-wide text-blue-600">
+              <p className="text-xs font-black uppercase tracking-wide text-teal-700">
                 New History Entry
               </p>
 
@@ -2297,17 +2297,17 @@ function ActionModal({
 
           {/* OLD COMMENT */}
 
-          <div className="rounded-xl border border-blue-200 bg-blue-50 p-3">
+          <div className="rounded-xl border border-teal-200 bg-teal-50 p-3">
 
-            <p className="text-xs font-black uppercase text-blue-700">
+            <p className="text-xs font-black uppercase text-teal-700">
               Previous Remark
             </p>
 
-            <p className="mt-1 whitespace-pre-wrap text-sm font-semibold text-blue-900">
+            <p className="mt-1 whitespace-pre-wrap text-sm font-semibold text-teal-900">
               {followUp.comment}
             </p>
 
-            <p className="mt-2 text-xs font-bold text-blue-700">
+            <p className="mt-2 text-xs font-bold text-teal-700">
               This previous comment will NOT be changed.
             </p>
 
@@ -2334,7 +2334,7 @@ function ActionModal({
                 )
               }
               placeholder="Enter today's discussion..."
-              className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-semibold outline-none focus:border-blue-500"
+              className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
             />
 
           </div>
@@ -2493,7 +2493,7 @@ function ActionModal({
             disabled={
               saving
             }
-            className="flex-1 rounded-xl bg-blue-700 px-5 py-3 font-black text-white disabled:opacity-50"
+            className="flex-1 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 font-black text-white hover:from-teal-700 hover:to-cyan-700 disabled:opacity-50"
           >
             {saving
               ? "Saving..."

@@ -111,7 +111,7 @@ function AdminCard({
         {description}
       </p>
 
-      <div className="mt-4 flex items-center gap-1 text-xs font-black text-blue-700">
+      <div className="mt-4 flex items-center gap-1 text-xs font-black text-teal-700">
         Open
         <span className="transition group-hover:translate-x-1">
           →
@@ -538,7 +538,7 @@ export default function MasterAdminPage() {
 
             <Link
               href="/login"
-              className="rounded-xl bg-blue-700 px-5 py-3 font-black text-white"
+              className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 font-black text-white shadow-md shadow-teal-700/20"
             >
               Login
             </Link>
@@ -560,7 +560,7 @@ export default function MasterAdminPage() {
 
       {/* HEADER */}
 
-      <header className="bg-gradient-to-r from-slate-950 via-blue-950 to-blue-800 text-white">
+      <header className="border-b border-teal-500/20 bg-gradient-to-r from-slate-950 via-teal-950 to-slate-900 text-white">
 
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
 
@@ -577,7 +577,7 @@ export default function MasterAdminPage() {
 
               <div>
 
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-blue-300">
+                <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-400">
                   Master Admin
                 </p>
 
@@ -585,7 +585,7 @@ export default function MasterAdminPage() {
                   🛡️ Administration Centre
                 </h1>
 
-                <p className="mt-1 text-sm font-semibold text-blue-200">
+                <p className="mt-1 text-sm font-semibold text-teal-100/90">
                   Complete management and control panel
                 </p>
 
@@ -626,13 +626,13 @@ export default function MasterAdminPage() {
 
         {/* WELCOME */}
 
-        <div className="rounded-3xl bg-gradient-to-r from-blue-700 to-indigo-700 p-6 text-white shadow-lg">
+        <div className="rounded-3xl bg-gradient-to-r from-teal-800 via-teal-700 to-cyan-800 p-6 text-white shadow-xl shadow-teal-900/20">
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
             <div>
 
-              <p className="text-sm font-semibold text-blue-100">
+              <p className="text-sm font-semibold text-cyan-200">
                 Welcome
               </p>
 
@@ -641,8 +641,8 @@ export default function MasterAdminPage() {
                   "Administrator"}
               </h2>
 
-              <p className="mt-2 text-sm font-semibold text-blue-100">
-                Manage agents, companies, announcements, exams, posters, wallet withdrawals and support.
+              <p className="mt-2 text-sm font-semibold text-teal-100/90">
+                Manage agents, companies, motor rates, announcements, exams, posters, wallet withdrawals and support.
               </p>
 
             </div>
@@ -763,7 +763,7 @@ export default function MasterAdminPage() {
 
           <div>
 
-            <p className="text-xs font-black uppercase tracking-wider text-blue-700">
+            <p className="text-xs font-black uppercase tracking-wider text-teal-700">
               Administration
             </p>
 
@@ -780,7 +780,7 @@ export default function MasterAdminPage() {
               icon="👥"
               title="Agents"
               description="View and manage registered insurance agents and their accounts."
-              colorClass="bg-blue-100 text-blue-700"
+              colorClass="bg-teal-100 text-teal-800"
             />
 
             <AdminCard
@@ -829,6 +829,57 @@ export default function MasterAdminPage() {
               title="Poster Admin"
               description="Manage posters and the poster contribution system."
               colorClass="bg-pink-100 text-pink-700"
+            />
+
+          </div>
+
+        </div>
+
+        {/* MOTOR ADMIN */}
+
+        <div className="mt-8">
+
+          <div>
+
+            <p className="text-xs font-black uppercase tracking-wider text-emerald-700">
+              Motor Insurance
+            </p>
+
+            <h2 className="mt-1 text-xl font-black text-slate-950">
+              Motor Rating & Premium Control
+            </h2>
+
+            <p className="mt-2 max-w-3xl text-sm font-semibold leading-6 text-slate-500">
+              Maintain insurer-wise IDV, OD discount, PA, liability, passenger/pillion cover,
+              commission, TDS, effective dates and rate-source versions used by the Motor Premium Calculator.
+            </p>
+
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+
+            <AdminCard
+              href="/admin/motor-rates"
+              icon="🚗"
+              title="Motor Rate Master"
+              description="Manage PSU insurer IDV, OD/DTD, PA, LL paid driver, passenger/pillion cover, commission, TDS and effective rate versions."
+              colorClass="bg-emerald-100 text-emerald-700"
+            />
+
+            <AdminCard
+              href="/agent/motor/manual"
+              icon="⚙️"
+              title="Manual Motor Calculator"
+              description="Direct tariff calculator for Commercial Vehicles (JCB / Excavator), Cars & Bikes without OCR upload requirements."
+              colorClass="bg-blue-100 text-blue-700"
+            />
+
+            <AdminCard
+              href="/agent/motor"
+              icon="🧮"
+              title="OCR Auto-Calculator"
+              description="Upload RC & policy documents for automatic data extraction, IDV calculation, and quote comparison."
+              colorClass="bg-cyan-100 text-cyan-700"
             />
 
           </div>
@@ -970,7 +1021,7 @@ export default function MasterAdminPage() {
 
         <div className="mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
 
-          <p className="text-xs font-black uppercase tracking-wider text-blue-700">
+          <p className="text-xs font-black uppercase tracking-wider text-teal-700">
             Current Administrator
           </p>
 
@@ -995,7 +1046,7 @@ export default function MasterAdminPage() {
                 Role
               </p>
 
-              <p className="mt-1 font-black text-blue-700">
+              <p className="mt-1 font-black text-teal-700">
                 {admin.role ||
                   "ADMIN"}
               </p>

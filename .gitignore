@@ -90,3 +90,5 @@ prisma-schema-diff.txt
 prisma/schema.live-current.prisma
 prisma/schema.live-real.prisma
 src/apply-renewals-subagent-filter.ps1
+check_conversion.ts
+motor-system-review.txt

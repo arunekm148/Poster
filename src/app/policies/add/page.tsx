@@ -5323,7 +5323,7 @@ false
 /* ------------------------------------------------------------------------ */
 
 const inputClass =
-"mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-blue-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-100";
+"mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-teal-400 focus:border-teal-600 focus:ring-4 focus:ring-teal-100";
 
 const labelClass =
 "block text-sm font-bold text-slate-700";
@@ -5332,10 +5332,10 @@ const sectionClass =
 "rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.05)] sm:p-6";
 
 const selectedCard =
-"border-blue-600 bg-blue-600 text-white shadow-[0_8px_18px_rgba(37,99,235,0.20)] ring-2 ring-blue-100";
+"border-teal-600 bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-[0_8px_18px_rgba(13,148,136,0.25)] ring-2 ring-teal-100";
 
 const normalCard =
-"border-slate-200 bg-white text-slate-700 shadow-sm hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700";
+"border-slate-200 bg-white text-slate-700 shadow-sm hover:border-teal-400 hover:bg-teal-50 hover:text-teal-700";
 
 const motorSubClasses =
 motorVehicleClass
@@ -5355,7 +5355,9 @@ return (
 
 {/* HEADER */}
 
-<div className="mb-6 overflow-hidden rounded-[30px] bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-900 p-6 text-white shadow-xl sm:p-8">
+<div className="relative mb-6 overflow-hidden rounded-[30px] bg-gradient-to-br from-slate-950 via-teal-950 to-slate-900 p-6 text-white shadow-xl sm:p-8 border border-teal-500/20">
+<div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-teal-500/20 blur-2xl" />
+<div className="pointer-events-none absolute -bottom-10 right-20 h-32 w-32 rounded-full bg-cyan-500/20 blur-2xl" />
 
 <Link
 href={
@@ -5363,12 +5365,12 @@ isRenewal
 ? "/renewals"
 : "/customers"
 }
-className="inline-flex rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold text-blue-100"
+className="relative inline-flex rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold text-teal-100 transition hover:bg-white/20"
 >
 ← Back
 </Link>
 
-<div className="mt-6 flex items-start gap-4">
+<div className="relative mt-6 flex items-start gap-4">
 
 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-3xl">
 {isRenewal
@@ -5377,7 +5379,7 @@ className="inline-flex rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold te
 </div>
 
 <div>
-<p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-300">
+<p className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-400">
 Policy Management
 </p>
 
@@ -5387,7 +5389,7 @@ Policy Management
 : "Add Insurance Policy"}
 </h1>
 
-<p className="mt-2 text-sm leading-6 text-blue-100">
+<p className="mt-2 text-sm leading-6 text-teal-100/90">
 {isRenewal
 ? "Previous policy will remain safely in history. Confirm the renewal details below."
 : "Add policy, classification, premium, tenure, document and payment information."}
@@ -5418,7 +5420,7 @@ Policy Management
 
 {isRenewal &&
 loadingPreviousPolicy && (
-<div className="mb-5 rounded-2xl border border-blue-200 bg-blue-50 p-5 font-semibold text-blue-700">
+<div className="mb-5 rounded-2xl border border-teal-200 bg-teal-50 p-5 font-semibold text-teal-700">
 🔄 Loading previous policy details...
 </div>
 )}
@@ -5551,7 +5553,7 @@ className="space-y-5"
 <section className={sectionClass}>
 
 <div className="flex items-center gap-3">
-<div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-xl">👤</div>
+<div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-xl">👤</div>
 <div>
 <h2 className="text-lg font-black text-slate-900">Customer</h2>
 <p className="text-xs font-semibold text-slate-500">Policy customer details</p>
@@ -5559,7 +5561,7 @@ className="space-y-5"
 </div>
 
 {loadingSelectedCustomer && (
-<p className="mt-4 font-semibold text-blue-700">
+<p className="mt-4 font-semibold text-teal-700">
 Loading customer...
 </p>
 )}
@@ -5596,7 +5598,7 @@ type="button"
 onClick={
 clearCustomer
 }
-className="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-blue-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50"
+className="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-teal-700 shadow-sm transition hover:border-teal-300 hover:bg-teal-50"
 >
 Change Customer
 </button>
@@ -5658,7 +5660,7 @@ selectCustomer(
 customer
 )
 }
-className="w-full rounded-2xl border bg-white p-4 text-left transition hover:border-blue-300 hover:bg-blue-50"
+className="w-full rounded-2xl border bg-white p-4 text-left transition hover:border-teal-300 hover:bg-teal-50"
 >
 <p className="font-bold">
 {customer.name}
@@ -5688,7 +5690,7 @@ No customer found.
 
 <Link
 href="/customers/add"
-className="mt-3 inline-block font-bold text-blue-600"
+className="mt-3 inline-block font-bold text-teal-700 hover:underline"
 >
 + Add New Customer
 </Link>
@@ -5820,7 +5822,7 @@ removeIntakeFile(
 
 </div>
 
-<div className="mt-5 flex flex-col gap-3 rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-blue-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+<div className="mt-5 flex flex-col gap-3 rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-cyan-50 p-4 sm:flex-row sm:items-center sm:justify-between">
 
 <div>
 <p className="text-sm font-black text-slate-900">
@@ -5846,7 +5848,7 @@ intakeFiles
 file => !file
 )
 }
-className="rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-5 py-3 text-sm font-black text-white shadow-md transition hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 text-sm font-black text-white shadow-md shadow-teal-700/20 transition hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:opacity-50"
 >
 {intakeReading
 ? "Reading Documents..."
@@ -5856,7 +5858,7 @@ className="rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-5 py-3 tex
 </div>
 
 {intakeStatus && (
-<div className="mt-4 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm font-bold leading-6 text-blue-800">
+<div className="mt-4 rounded-2xl border border-teal-200 bg-teal-50 p-4 text-sm font-bold leading-6 text-teal-800">
 {intakeStatus}
 </div>
 )}
@@ -5907,7 +5909,7 @@ Reader confidence: {Math.round(item.result.confidence * 100)}%
 
 <div className="border-b border-slate-200 bg-slate-50 p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
 <div>
-<p className="text-xs font-black uppercase tracking-[0.12em] text-violet-700">
+<p className="text-xs font-black uppercase tracking-[0.12em] text-teal-700">
 Review Before Applying
 </p>
 <h3 className="mt-1 font-black text-slate-900">
@@ -5924,7 +5926,7 @@ type="button"
 onClick={() =>
 setAllReviewSelections(true)
 }
-className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-black text-blue-700"
+className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-black text-teal-700 hover:bg-teal-50"
 >
 Select All
 </button>
@@ -5957,7 +5959,7 @@ toggleReviewItem(
 item.id
 )
 }
-className="h-5 w-5 rounded border-slate-300"
+className="h-5 w-5 rounded border-slate-300 accent-teal-600"
 />
 ) : (
 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs">
@@ -5989,7 +5991,7 @@ event.target.value
 readOnly={!item.applyable}
 className={`w-full rounded-xl border px-3 py-2 text-sm font-bold outline-none ${
 item.applyable
-? "border-slate-300 bg-white focus:border-blue-500"
+? "border-slate-300 bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
 : "border-slate-200 bg-slate-50 text-slate-600"
 }`}
 />
@@ -6041,7 +6043,7 @@ Nothing is saved yet. After applying, scroll through the normal manual form, mak
 <section className={sectionClass}>
 
 <div className="flex items-center gap-3">
-<div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-xl">🛡️</div>
+<div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-xl">🛡️</div>
 <div>
 <h2 className="text-lg font-black text-slate-900">Insurance Classification</h2>
 <p className="text-xs font-semibold text-slate-500">Choose the insurance category</p>
@@ -6237,7 +6239,7 @@ Migration means changing plan or product within the same insurance company.
 "PORTABILITY" ||
 healthBusinessType ===
 "MIGRATION") && (
-<div className="mt-6 rounded-2xl border border-blue-100 bg-blue-50/60 p-5">
+<div className="mt-6 rounded-2xl border border-teal-100 bg-teal-50/60 p-5">
 
 <h3 className="font-black text-slate-900">
 Previous Health Policy
@@ -7073,7 +7075,7 @@ placeholder="Enter life product classification"
 </h2>
 
 {isRenewal && (
-<div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm font-semibold leading-6 text-blue-700">
+<div className="mt-4 rounded-2xl border border-teal-100 bg-teal-50 p-4 text-sm font-semibold leading-6 text-teal-800">
 Previous policy details have been copied for convenience. Confirm or change the renewal details before saving.
 </div>
 )}
@@ -7160,7 +7162,7 @@ company.id
 )}
 </select>
 
-<p className="mt-2 text-xs font-semibold text-blue-600">
+<p className="mt-2 text-xs font-semibold text-teal-700">
 {policyType ===
 "HEALTH"
 ? "Showing Health insurers from Company Master."
@@ -7282,7 +7284,7 @@ placeholder="₹ Premium"
 
 {/* POLICY PERIOD */}
 
-<div className="mt-8 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 p-5">
+<div className="mt-8 rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 p-5 border border-teal-100">
 
 <h3 className="font-black text-slate-900">
 📅{" "}
@@ -7457,7 +7459,7 @@ policyTenure !==
 Optional PDF copy
 </p>
 
-<label className="mt-5 block cursor-pointer rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 p-6 text-center transition hover:border-blue-400 hover:bg-blue-50">
+<label className="mt-5 block cursor-pointer rounded-2xl border-2 border-dashed border-teal-200 bg-teal-50/40 p-6 text-center transition hover:border-teal-400 hover:bg-teal-50">
 
 <input
 type="file"
@@ -7483,7 +7485,7 @@ PDF only • Maximum 10 MB
 </label>
 
 {policyPdf && (
-<div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50 p-4 font-bold text-blue-800">
+<div className="mt-4 rounded-2xl border border-teal-100 bg-teal-50 p-4 font-bold text-teal-800">
 📄 {policyPdf.name}
 </div>
 )}
@@ -7516,13 +7518,13 @@ Optional • Multiple files allowed
 </div>
 
 {oldPolicyFiles.length > 0 && (
-<span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-700">
+<span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-black text-teal-700">
 {oldPolicyFiles.length} selected
 </span>
 )}
 </div>
 
-<label className="mt-3 block cursor-pointer rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 p-5 text-center transition hover:border-blue-400 hover:bg-blue-50">
+<label className="mt-3 block cursor-pointer rounded-2xl border-2 border-dashed border-teal-200 bg-teal-50/40 p-5 text-center transition hover:border-teal-400 hover:bg-teal-50">
 <input
 type="file"
 multiple
@@ -7583,7 +7585,7 @@ openSelectedFile(
 file
 )
 }
-className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-black text-white"
+className="rounded-lg bg-teal-600 px-3 py-2 text-xs font-black text-white hover:bg-teal-700 transition"
 >
 👁 View
 </button>
@@ -7699,7 +7701,7 @@ openSelectedFile(
 file
 )
 }
-className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-black text-white"
+className="rounded-lg bg-teal-600 px-3 py-2 text-xs font-black text-white hover:bg-teal-700 transition"
 >
 👁 View
 </button>
@@ -7764,7 +7766,7 @@ setPaymentType(
 "FULL"
 )
 }
-selectedClass="border-blue-600 bg-blue-600 text-white"
+selectedClass="border-teal-600 bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md shadow-teal-700/20"
 normalClass={
 normalCard
 }
@@ -7794,7 +7796,7 @@ normalCard
 
 {paymentType ===
 "EMI" && (
-<div className="mt-6 rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-blue-50 p-5">
+<div className="mt-6 rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-cyan-50 p-5">
 
 <h3 className="font-black text-slate-900">
 EMI Information
@@ -8035,7 +8037,7 @@ loadingPreviousPolicy ||
 loadingSelectedCustomer ||
 loadingCompanies
 }
-className="rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 px-8 py-3.5 font-black text-white shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+className="rounded-2xl bg-gradient-to-r from-teal-600 to-cyan-600 px-8 py-3.5 font-black text-white shadow-lg shadow-teal-700/25 hover:from-teal-700 hover:to-cyan-700 transition disabled:cursor-not-allowed disabled:opacity-50"
 >
 {uploadingPdf
 ? "Uploading Policy PDF..."
@@ -8104,7 +8106,7 @@ children:
 React.ReactNode;
 }) {
 return (
-<div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm font-semibold leading-6 text-blue-800">
+<div className="mt-4 rounded-2xl border border-teal-100 bg-teal-50 p-4 text-sm font-semibold leading-6 text-teal-800">
 ℹ️ {children}
 </div>
 );
@@ -8146,7 +8148,7 @@ return (
 </div>
 </div>
 
-<label className="mt-4 block cursor-pointer rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-4 text-center transition hover:border-blue-300 hover:bg-blue-50">
+<label className="mt-4 block cursor-pointer rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-4 text-center transition hover:border-teal-300 hover:bg-teal-50">
 <input
 key={inputKey}
 type="file"
@@ -8154,7 +8156,7 @@ accept="application/pdf,.pdf,image/jpeg,.jpg,.jpeg,image/png,.png,image/webp,.we
 onChange={onChange}
 className="hidden"
 />
-<p className="text-sm font-black text-blue-700">
+<p className="text-sm font-black text-teal-700">
 {file
 ? "Change Document"
 : "Choose Document"}
@@ -8165,7 +8167,7 @@ PDF / JPG / JPEG / PNG / WEBP
 </label>
 
 {file && (
-<div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 p-3">
+<div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-teal-100 bg-teal-50 p-3">
 <div className="min-w-0">
 <p className="truncate text-xs font-black text-slate-800">
 📎 {file.name}

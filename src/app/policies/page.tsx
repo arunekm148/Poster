@@ -1024,7 +1024,7 @@ export default function PoliciesPage() {
           {selectedCustomerId && (
             <Link
               href="/customers"
-              className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-700"
+              className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-sm font-bold text-teal-700"
             >
               ← Customers
             </Link>
@@ -1076,7 +1076,7 @@ export default function PoliciesPage() {
                     !value
                 )
               }
-              className="rounded-xl border border-blue-200 bg-white px-4 py-3 font-black text-blue-700 shadow-sm"
+              className="rounded-xl border border-teal-200 bg-white px-4 py-3 font-black text-teal-700 shadow-sm hover:bg-teal-50 transition"
             >
               🔎 Search Policies
             </button>
@@ -1085,7 +1085,7 @@ export default function PoliciesPage() {
               href={
                 addPolicyUrl
               }
-              className="rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white shadow-sm"
+              className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-3 font-bold text-white shadow-sm hover:from-teal-700 hover:to-cyan-700 transition"
             >
               + Add Policy
             </Link>
@@ -1098,9 +1098,9 @@ export default function PoliciesPage() {
 
         {selectedCustomerId &&
           selectedCustomer && (
-          <div className="mb-5 rounded-2xl border border-blue-200 bg-blue-50 p-4">
+          <div className="mb-5 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 to-cyan-50 p-4">
 
-            <p className="text-xs font-bold uppercase text-blue-600">
+            <p className="text-xs font-bold uppercase text-teal-700">
               Selected Customer
             </p>
 
@@ -1111,7 +1111,7 @@ export default function PoliciesPage() {
             </p>
 
             {selectedCustomer.customerId && (
-              <p className="mt-1 text-sm font-semibold text-blue-800">
+              <p className="mt-1 text-sm font-semibold text-teal-800">
                 Customer ID:{" "}
                 {
                   selectedCustomer.customerId
@@ -1137,7 +1137,7 @@ export default function PoliciesPage() {
               className={`rounded-2xl border p-4 text-left shadow-sm ${
                 expiryFilter ===
                 "ALL"
-                  ? "border-blue-400 bg-blue-50"
+                  ? "border-teal-400 bg-teal-50"
                   : "bg-white"
               }`}
             >
@@ -1151,7 +1151,7 @@ export default function PoliciesPage() {
                   📄
                 </span>
 
-                <span className="text-3xl font-black text-blue-700">
+                <span className="text-3xl font-black text-teal-700">
                   {
                     policies.length
                   }
@@ -1356,7 +1356,7 @@ export default function PoliciesPage() {
         {/* SEARCH */}
 
         {showSearch && (
-          <div className="mb-5 rounded-2xl border border-blue-200 bg-white p-4 shadow-sm">
+          <div className="mb-5 rounded-2xl border border-teal-200 bg-white p-4 shadow-sm">
 
             <div className="flex flex-wrap items-center justify-between gap-3">
 
@@ -1410,7 +1410,7 @@ export default function PoliciesPage() {
                   }
                   autoFocus
                   placeholder="Customer name / Policy no. / Vehicle no. / Mobile..."
-                  className="w-full rounded-xl border border-gray-300 py-3 pl-11 pr-4 font-semibold text-gray-900 outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-gray-300 py-3 pl-11 pr-4 font-semibold text-gray-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                 />
 
               </div>
@@ -1468,9 +1468,9 @@ export default function PoliciesPage() {
             </div>
 
             {search && (
-              <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-3">
+              <div className="mt-4 rounded-xl border border-teal-100 bg-teal-50 p-3">
 
-                <p className="text-sm font-black text-blue-900">
+                <p className="text-sm font-black text-teal-900">
                   {filteredPolicies.length} result
                   {filteredPolicies.length ===
                   1
@@ -1495,9 +1495,9 @@ export default function PoliciesPage() {
               "ALL" ||
             search
           ) && (
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4">
 
-            <p className="font-bold text-blue-900">
+            <p className="font-bold text-teal-900">
               Showing{" "}
               {
                 filteredPolicies.length
@@ -1524,7 +1524,7 @@ export default function PoliciesPage() {
                   ""
                 );
               }}
-              className="rounded-lg bg-white px-4 py-2 text-xs font-black text-blue-700"
+              className="rounded-lg bg-white px-4 py-2 text-xs font-black text-teal-700 hover:bg-teal-50 transition"
             >
               Clear Filters
             </button>
@@ -1676,7 +1676,7 @@ export default function PoliciesPage() {
 
                         {/* POLICY NUMBER */}
 
-                        <div className="inline-flex rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">
+                        <div className="inline-flex rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-700">
                           {policy.policyNumber ||
                             "Policy"}
                         </div>
@@ -1722,7 +1722,7 @@ export default function PoliciesPage() {
                         )}
 
                         {policy.originStaff?.name && (
-                          <div className="mt-2 ml-2 inline-flex items-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-black text-blue-800">
+                          <div className="mt-2 ml-2 inline-flex items-center rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-black text-teal-800">
                             🧑‍💼 Staff Owner:{" "}
                             {accountType ===
                               "STAFF" &&
@@ -1968,7 +1968,7 @@ export default function PoliciesPage() {
                                 <p className="truncate text-sm font-black text-slate-900">
                                   📄 Main Policy Document
                                 </p>
-                                <p className="mt-1 text-xs font-semibold text-blue-700">
+                                <p className="mt-1 text-xs font-semibold text-teal-700">
                                   Policy PDF
                                 </p>
                               </div>
@@ -1980,7 +1980,7 @@ export default function PoliciesPage() {
                                   }
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-black text-white"
+                                  className="rounded-lg bg-teal-600 px-3 py-2 text-xs font-black text-white hover:bg-teal-700"
                                 >
                                   👁 View
                                 </a>
@@ -2036,7 +2036,7 @@ export default function PoliciesPage() {
                                     }
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-black text-white"
+                                    className="rounded-lg bg-teal-600 px-3 py-2 text-xs font-black text-white hover:bg-teal-700"
                                   >
                                     👁 View
                                   </a>
@@ -2092,7 +2092,7 @@ export default function PoliciesPage() {
                         href={
                           policyAddUrl
                         }
-                        className="rounded-lg bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700"
+                        className="rounded-lg bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-100"
                       >
                         + Add Policy
                       </Link>

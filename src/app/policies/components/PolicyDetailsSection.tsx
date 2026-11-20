@@ -272,7 +272,7 @@ export default function PolicyDetailsSection({
             )}
           </select>
 
-          <p className="mt-2 text-xs font-semibold text-blue-600">
+          <p className="mt-2 text-xs font-semibold text-teal-700">
             {loadingSuggestions
               ? "Loading insurance companies..."
               : policyType === "MOTOR"
@@ -335,7 +335,7 @@ export default function PolicyDetailsSection({
                       onClick={() =>
                         selectProduct(product)
                       }
-                      className="block w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
+                      className="block w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-teal-50 hover:text-teal-700"
                     >
                       {product}
                     </button>
@@ -401,7 +401,7 @@ export default function PolicyDetailsSection({
       </div>
 
       {policyType === "MOTOR" && (
-        <div className="mt-5 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm font-semibold text-blue-700">
+        <div className="mt-5 rounded-2xl border border-teal-100 bg-teal-50 p-4 text-sm font-semibold text-teal-800">
           Vehicle IDV is entered in the
           Motor Insurance section. Sum
           Insured is not required for
@@ -409,7 +409,7 @@ export default function PolicyDetailsSection({
         </div>
       )}
 
-      <div className="mt-8 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 p-5">
+      <div className="mt-8 rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 p-5 border border-teal-100">
         <h3 className="font-black text-slate-900">
           📅 Policy Period
         </h3>

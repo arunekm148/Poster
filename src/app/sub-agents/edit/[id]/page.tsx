@@ -741,7 +741,7 @@ export default function EditSubAgentPage() {
               `/sub-agents/${subAgentId}`
             )
           }
-          className="mb-6 font-black text-blue-700 hover:underline"
+          className="mb-6 font-black text-teal-700 hover:underline"
         >
           ← Back to Sub-Agent
         </button>
@@ -750,9 +750,9 @@ export default function EditSubAgentPage() {
 
           {/* HEADER */}
 
-          <div className="border-b bg-gradient-to-r from-violet-50 to-blue-50 px-6 py-7 md:px-8">
+          <div className="border-b bg-gradient-to-r from-teal-50 to-cyan-50 px-6 py-7 md:px-8">
 
-            <p className="text-xs font-black uppercase tracking-wider text-violet-700">
+            <p className="text-xs font-black uppercase tracking-wider text-teal-700">
               Sub-Agent Management
             </p>
 
@@ -761,7 +761,7 @@ export default function EditSubAgentPage() {
             </h1>
 
             {code && (
-              <p className="mt-2 font-black text-blue-700">
+              <p className="mt-2 font-black text-teal-700">
                 {code}
               </p>
             )}
@@ -815,7 +815,7 @@ export default function EditSubAgentPage() {
                   updateField
                 }
                 required
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
               />
 
             </div>
@@ -842,7 +842,7 @@ export default function EditSubAgentPage() {
                 }
                 required
                 placeholder="Enter 10 digit mobile number"
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
               />
 
             </div>
@@ -890,7 +890,7 @@ export default function EditSubAgentPage() {
                     10
                   }
                   placeholder="Enter WhatsApp number"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 font-semibold text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
                 />
 
               </div>
@@ -914,7 +914,7 @@ export default function EditSubAgentPage() {
                   updateField
                 }
                 placeholder="Enter email address"
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
               />
 
             </div>
@@ -939,7 +939,7 @@ export default function EditSubAgentPage() {
                   3
                 }
                 placeholder="Enter address"
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
               />
 
             </div>
@@ -965,11 +965,11 @@ export default function EditSubAgentPage() {
                   6
                 }
                 placeholder="Enter 6 digit pincode"
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
               />
 
               {pinLoading && (
-                <p className="mt-2 text-sm font-bold text-blue-700">
+                <p className="mt-2 text-sm font-bold text-teal-700">
                   Finding district and state...
                 </p>
               )}
@@ -992,7 +992,7 @@ export default function EditSubAgentPage() {
                 onChange={
                   updateField
                 }
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
               >
 
                 <option value="">
@@ -1037,7 +1037,7 @@ export default function EditSubAgentPage() {
                 onChange={
                   updateField
                 }
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
               />
 
             </div>
@@ -1062,7 +1062,7 @@ export default function EditSubAgentPage() {
                   4
                 }
                 placeholder="Additional information"
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-slate-950 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
               />
 
             </div>
@@ -1107,7 +1107,7 @@ export default function EditSubAgentPage() {
                 disabled={
                   saving
                 }
-                className="flex-1 rounded-xl bg-blue-700 px-5 py-3 font-black text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex-1 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 font-black text-white shadow-md hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving
                   ? "Saving Changes..."

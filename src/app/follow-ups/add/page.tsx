@@ -1009,17 +1009,17 @@ function AddFollowUpContent() {
 
           {/* CUSTOMER */}
 
-          <div className="mt-5 rounded-2xl border border-blue-200 bg-blue-50 p-4">
+          <div className="mt-5 rounded-2xl border border-teal-200 bg-teal-50 p-4">
 
-            <p className="text-xs font-black uppercase text-blue-700">
+            <p className="text-xs font-black uppercase text-teal-700">
               Enquiry
             </p>
 
-            <h2 className="mt-1 text-xl font-black text-blue-950">
+            <h2 className="mt-1 text-xl font-black text-teal-950">
               {customerName}
             </h2>
 
-            <div className="mt-2 flex flex-wrap gap-3 text-sm font-bold text-blue-800">
+            <div className="mt-2 flex flex-wrap gap-3 text-sm font-bold text-teal-800">
 
               {customerPhone && (
                 <span>
@@ -1163,7 +1163,7 @@ function AddFollowUpContent() {
                                     ? "bg-violet-100 text-violet-800"
                                     : item.createdByType ===
                                         "AGENT"
-                                      ? "bg-blue-100 text-blue-800"
+                                      ? "bg-teal-100 text-teal-800"
                                       : "bg-slate-100 text-slate-600"
                                 }`}
                               >

@@ -44,7 +44,7 @@ export default function CustomerSection({
   onClearCustomer,
 }: CustomerSectionProps) {
   const inputClass =
-    "mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-slate-900 shadow-sm outline-none transition duration-200 placeholder:text-slate-400 hover:border-blue-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
+    "mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-slate-900 shadow-sm outline-none transition duration-200 placeholder:text-slate-400 hover:border-teal-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-100";
 
   const labelClass =
     "block text-sm font-bold text-slate-700";
@@ -55,7 +55,7 @@ export default function CustomerSection({
   return (
     <section className={sectionClass}>
       <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-xl">
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-xl">
           👤
         </div>
 
@@ -71,7 +71,7 @@ export default function CustomerSection({
       </div>
 
       {loadingSelectedCustomer && (
-        <div className="mt-5 rounded-2xl bg-blue-50 p-5 text-sm font-semibold text-blue-700">
+        <div className="mt-5 rounded-2xl bg-teal-50 p-5 text-sm font-semibold text-teal-700">
           Loading selected customer...
         </div>
       )}
@@ -178,13 +178,13 @@ export default function CustomerSection({
                             customer
                           )
                         }
-                        className="w-full rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50"
+                        className="w-full rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-teal-300 hover:bg-teal-50"
                       >
                         <p className="font-bold text-slate-900">
                           {customer.name}
                         </p>
 
-                        <p className="mt-1 text-xs font-bold text-blue-600">
+                        <p className="mt-1 text-xs font-bold text-teal-700">
                           {
                             customer.customerId
                           }
@@ -216,7 +216,7 @@ export default function CustomerSection({
 
                   <Link
                     href="/customers/add"
-                    className="mt-3 inline-block font-bold text-blue-600"
+                    className="mt-3 inline-block font-bold text-teal-700 hover:underline"
                   >
                     + Add New Customer
                   </Link>

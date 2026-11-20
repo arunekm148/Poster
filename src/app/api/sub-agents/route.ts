@@ -1913,14 +1913,53 @@ export async function POST(
     if (
       duplicatePhone
     ) {
+      const rawEnquiryId = cleanId(body.enquiryId);
+      if (rawEnquiryId && body.linkExisting) {
+        const existingEnquiry = await prisma.enquiry.findFirst({
+          where: { id: rawEnquiryId, userId },
+          select: { id: true, convertedAt: true },
+        });
+
+        if (existingEnquiry) {
+          const now = new Date();
+          await prisma.enquiry.update({
+            where: { id: rawEnquiryId },
+            data: {
+              status: "CONVERTED",
+              convertedAt: existingEnquiry.convertedAt || now,
+              closedAt: now,
+              nextFollowUpDate: null,
+              assignedSubAgentId: duplicatePhone.id,
+            },
+          });
+
+          await prisma.followUp.updateMany({
+            where: { enquiryId: rawEnquiryId, status: "PENDING" },
+            data: {
+              status: "COMPLETED",
+              completedAt: now,
+              resultRemarks: `Converted to existing Sub-Agent (${duplicatePhone.code} - ${duplicatePhone.name})`,
+            },
+          });
+
+          return NextResponse.json(
+            {
+              success: true,
+              message: `Enquiry converted and linked to existing Sub-Agent ${duplicatePhone.code} - ${duplicatePhone.name}.`,
+              subAgent: duplicatePhone,
+            },
+            { status: 200 }
+          );
+        }
+      }
+
       return NextResponse.json(
         {
           success: false,
           duplicate: true,
-
+          canLinkExisting: Boolean(rawEnquiryId),
           message:
             `This mobile number is already linked to Sub-Agent ${duplicatePhone.code} - ${duplicatePhone.name} under this Agent.`,
-
           subAgent:
             duplicatePhone,
         },
@@ -1956,14 +1995,53 @@ export async function POST(
     if (
       duplicateName
     ) {
+      const rawEnquiryId = cleanId(body.enquiryId);
+      if (rawEnquiryId && body.linkExisting) {
+        const existingEnquiry = await prisma.enquiry.findFirst({
+          where: { id: rawEnquiryId, userId },
+          select: { id: true, convertedAt: true },
+        });
+
+        if (existingEnquiry) {
+          const now = new Date();
+          await prisma.enquiry.update({
+            where: { id: rawEnquiryId },
+            data: {
+              status: "CONVERTED",
+              convertedAt: existingEnquiry.convertedAt || now,
+              closedAt: now,
+              nextFollowUpDate: null,
+              assignedSubAgentId: duplicateName.id,
+            },
+          });
+
+          await prisma.followUp.updateMany({
+            where: { enquiryId: rawEnquiryId, status: "PENDING" },
+            data: {
+              status: "COMPLETED",
+              completedAt: now,
+              resultRemarks: `Converted to existing Sub-Agent (${duplicateName.code} - ${duplicateName.name})`,
+            },
+          });
+
+          return NextResponse.json(
+            {
+              success: true,
+              message: `Enquiry converted and linked to existing Sub-Agent ${duplicateName.code} - ${duplicateName.name}.`,
+              subAgent: duplicateName,
+            },
+            { status: 200 }
+          );
+        }
+      }
+
       return NextResponse.json(
         {
           success: false,
           duplicate: true,
-
+          canLinkExisting: Boolean(rawEnquiryId),
           message:
             `A Sub-Agent named ${duplicateName.name} already exists as ${duplicateName.code} under this Agent.`,
-
           subAgent:
             duplicateName,
         },
@@ -2051,6 +2129,48 @@ export async function POST(
                     : `Initial assignment to ${assignedStaff.staffCode} - ${assignedStaff.name}`,
               },
             });
+          }
+
+          const rawEnquiryId = cleanId(body.enquiryId);
+          if (rawEnquiryId) {
+            const existingEnquiry = await tx.enquiry.findFirst({
+              where: {
+                id: rawEnquiryId,
+                userId,
+              },
+              select: {
+                id: true,
+                convertedAt: true,
+              },
+            });
+
+            if (existingEnquiry) {
+              const now = new Date();
+              await tx.enquiry.update({
+                where: {
+                  id: rawEnquiryId,
+                },
+                data: {
+                  status: "CONVERTED",
+                  convertedAt: existingEnquiry.convertedAt || now,
+                  closedAt: now,
+                  nextFollowUpDate: null,
+                  assignedSubAgentId: created.id,
+                },
+              });
+
+              await tx.followUp.updateMany({
+                where: {
+                  enquiryId: rawEnquiryId,
+                  status: "PENDING",
+                },
+                data: {
+                  status: "COMPLETED",
+                  completedAt: now,
+                  resultRemarks: `Converted to Sub-Agent (${code} - ${name})`,
+                },
+              });
+            }
           }
 
           return created;

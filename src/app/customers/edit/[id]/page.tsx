@@ -350,7 +350,7 @@ export default function EditCustomerPage() {
               onClick={() =>
                 router.push("/customers")
               }
-              className="mt-6 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white"
+              className="mt-6 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-3 font-bold text-white shadow-md shadow-teal-700/20 hover:from-teal-700 hover:to-cyan-700"
             >
               Back to Customers
             </button>
@@ -381,7 +381,7 @@ export default function EditCustomerPage() {
           onClick={() =>
             router.push("/customers")
           }
-          className="mb-5 text-sm font-semibold text-blue-600"
+          className="mb-5 text-sm font-semibold text-teal-700 hover:text-teal-800"
         >
           ← Back to Customers
         </button>
@@ -402,17 +402,17 @@ export default function EditCustomerPage() {
 
         {/* CUSTOMER ID */}
 
-        <div className="mb-5 rounded-2xl border border-blue-100 bg-blue-50 p-4">
+        <div className="mb-5 rounded-2xl border border-teal-100 bg-teal-50 p-4">
 
-          <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
+          <p className="text-xs font-semibold uppercase tracking-wide text-teal-600">
             Customer ID
           </p>
 
-          <p className="mt-1 text-lg font-bold text-blue-900">
+          <p className="mt-1 text-lg font-bold text-teal-900">
             {customer.customerId}
           </p>
 
-          <p className="mt-1 text-xs text-blue-600">
+          <p className="mt-1 text-xs text-teal-600">
             Customer ID cannot be changed
           </p>
 
@@ -440,7 +440,7 @@ export default function EditCustomerPage() {
                 setName(event.target.value)
               }
               placeholder="Enter customer name"
-              className="w-full rounded-xl border p-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-xl border p-3 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
             />
 
           </div>
@@ -467,7 +467,7 @@ export default function EditCustomerPage() {
                 setPhone(value);
               }}
               placeholder="Enter mobile number"
-              className="w-full rounded-xl border p-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-xl border p-3 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
             />
 
           </div>
@@ -487,7 +487,7 @@ export default function EditCustomerPage() {
                 setEmail(event.target.value)
               }
               placeholder="Enter email address"
-              className="w-full rounded-xl border p-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-xl border p-3 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
             />
 
           </div>
@@ -508,7 +508,7 @@ export default function EditCustomerPage() {
                   event.target.value
                 )
               }
-              className="w-full rounded-xl border p-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-xl border p-3 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
             />
 
             <p className="mt-1 text-xs text-gray-400">
@@ -530,7 +530,7 @@ export default function EditCustomerPage() {
               onChange={(event) =>
                 setGender(event.target.value)
               }
-              className="w-full rounded-xl border bg-white p-3 outline-none focus:border-blue-500"
+              className="w-full rounded-xl border bg-white p-3 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
             >
 
               <option value="">
@@ -570,7 +570,7 @@ export default function EditCustomerPage() {
               }
               placeholder="Enter customer address"
               rows={3}
-              className="w-full rounded-xl border p-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-xl border p-3 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
             />
 
           </div>
@@ -592,7 +592,7 @@ export default function EditCustomerPage() {
                 )
               }
               placeholder="Enter district"
-              className="w-full rounded-xl border p-3 outline-none focus:border-blue-500"
+              className="w-full rounded-xl border p-3 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
             />
 
           </div>
@@ -612,7 +612,7 @@ export default function EditCustomerPage() {
                 setState(event.target.value)
               }
               placeholder="Enter state"
-              className="w-full rounded-xl border p-3 outline-none focus:border-blue-500"
+              className="w-full rounded-xl border p-3 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
             />
 
           </div>
@@ -639,7 +639,7 @@ export default function EditCustomerPage() {
                 setPincode(value);
               }}
               placeholder="Enter pincode"
-              className="w-full rounded-xl border p-3 outline-none focus:border-blue-500"
+              className="w-full rounded-xl border p-3 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
             />
 
           </div>
@@ -659,7 +659,7 @@ export default function EditCustomerPage() {
               }
               placeholder="Customer notes"
               rows={4}
-              className="w-full rounded-xl border p-3 outline-none focus:border-blue-500"
+              className="w-full rounded-xl border p-3 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
             />
 
           </div>
@@ -697,7 +697,7 @@ export default function EditCustomerPage() {
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 rounded-xl bg-blue-600 p-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex-1 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 p-3 font-semibold text-white shadow-md shadow-teal-700/20 hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving
                 ? "Saving..."

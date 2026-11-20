@@ -866,7 +866,7 @@ export default function AdminAgentsPage() {
 
           <Link
             href="/login"
-            className="mt-6 inline-block rounded-xl bg-blue-700 px-6 py-3 font-black text-white"
+            className="mt-6 inline-block rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-3 font-black text-white shadow-md shadow-teal-700/20 hover:from-teal-700 hover:to-cyan-700"
           >
             Go to Login
           </Link>
@@ -886,7 +886,7 @@ export default function AdminAgentsPage() {
 
       {/* HEADER */}
 
-      <header className="bg-gradient-to-r from-slate-950 via-blue-950 to-blue-900 text-white">
+      <header className="border-b border-teal-500/20 bg-gradient-to-r from-slate-950 via-teal-950 to-slate-900 text-white">
 
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5">
 
@@ -894,14 +894,14 @@ export default function AdminAgentsPage() {
 
             <Link
               href="/admin"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 font-black"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 font-black transition hover:bg-white/20"
             >
               ←
             </Link>
 
             <div>
 
-              <p className="text-xs font-black uppercase tracking-widest text-blue-300">
+              <p className="text-xs font-black uppercase tracking-widest text-cyan-400">
                 Master Admin
               </p>
 
@@ -909,7 +909,7 @@ export default function AdminAgentsPage() {
                 Registered Agents
               </h1>
 
-              <p className="mt-1 text-xs font-semibold text-blue-200">
+              <p className="mt-1 text-xs font-semibold text-teal-100/90">
                 Manage agents, packages and account access
               </p>
 
@@ -921,7 +921,7 @@ export default function AdminAgentsPage() {
 
             <button
               onClick={openCreateAgent}
-              className="rounded-xl bg-white px-5 py-2.5 text-sm font-black text-blue-900"
+              className="rounded-xl bg-white px-5 py-2.5 text-sm font-black text-teal-900 shadow-sm transition hover:bg-teal-50"
             >
               + Create Agent
             </button>
@@ -1010,7 +1010,7 @@ export default function AdminAgentsPage() {
         </section>
 
         {message && (
-          <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm font-bold text-blue-900">
+          <div className="mt-4 rounded-xl border border-teal-100 bg-teal-50 p-4 text-sm font-bold text-teal-900">
             {message}
           </div>
         )}
@@ -1039,7 +1039,7 @@ export default function AdminAgentsPage() {
 
                       <div className="flex gap-4">
 
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-2xl">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-2xl">
                           👤
                         </div>
 
@@ -1069,7 +1069,7 @@ export default function AdminAgentsPage() {
 
                           </div>
 
-                          <p className="mt-1 font-black text-blue-700">
+                          <p className="mt-1 font-black text-teal-700">
                             {displayPhone(
                               agent.phone
                             )}
@@ -1099,13 +1099,13 @@ export default function AdminAgentsPage() {
                           </p>
 
                           {agent.role !== "ADMIN" && (
-                            <div className="mt-3 inline-block rounded-xl border border-blue-200 bg-blue-50 px-3 py-2">
+                            <div className="mt-3 inline-block rounded-xl border border-teal-200 bg-teal-50 px-3 py-2">
 
-                              <p className="text-[10px] font-black uppercase text-blue-600">
+                              <p className="text-[10px] font-black uppercase text-teal-600">
                                 Account Access
                               </p>
 
-                              <p className="text-sm font-black text-blue-950">
+                              <p className="text-sm font-black text-teal-950">
                                 {accountModeLabel(
                                   agent.accountMode
                                 )}
@@ -1204,7 +1204,7 @@ export default function AdminAgentsPage() {
                                   }
                                   className={`rounded-2xl border p-4 text-left ${
                                     active
-                                      ? "border-blue-600 bg-blue-700 text-white"
+                                      ? "border-teal-600 bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md shadow-teal-700/20"
                                       : "border-slate-200 bg-white"
                                   }`}
                                 >
@@ -1217,7 +1217,7 @@ export default function AdminAgentsPage() {
                                   <p
                                     className={`mt-1 text-xs font-semibold ${
                                       active
-                                        ? "text-blue-100"
+                                        ? "text-teal-100"
                                         : "text-slate-500"
                                     }`}
                                   >
@@ -1246,7 +1246,7 @@ export default function AdminAgentsPage() {
                             agent
                           )
                         }
-                        className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-black text-blue-800"
+                        className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-sm font-black text-teal-800 hover:bg-teal-100 transition"
                       >
                         🔑 Reset Password
                       </button>
@@ -1297,7 +1297,7 @@ export default function AdminAgentsPage() {
             <div className="flex justify-between">
 
               <div>
-                <p className="text-xs font-black uppercase text-blue-700">
+                <p className="text-xs font-black uppercase text-teal-700">
                   Master Admin
                 </p>
 
@@ -1471,7 +1471,7 @@ export default function AdminAgentsPage() {
                         }
                         className={`rounded-2xl border p-4 text-left ${
                           active
-                            ? "border-blue-600 bg-blue-700 text-white"
+                            ? "border-teal-600 bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md shadow-teal-700/20"
                             : "border-slate-200 bg-slate-50"
                         }`}
                       >
@@ -1484,7 +1484,7 @@ export default function AdminAgentsPage() {
                         <p
                           className={`mt-1 text-xs font-semibold ${
                             active
-                              ? "text-blue-100"
+                              ? "text-teal-100"
                               : "text-slate-500"
                           }`}
                         >
@@ -1517,7 +1517,7 @@ export default function AdminAgentsPage() {
                   void createAgent()
                 }
                 disabled={creatingAgent}
-                className="rounded-xl bg-blue-700 px-6 py-3 font-black text-white disabled:opacity-50"
+                className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-3 font-black text-white shadow-md shadow-teal-700/20 hover:from-teal-700 hover:to-cyan-700 disabled:opacity-50"
               >
                 {creatingAgent
                   ? "Creating..."
@@ -1588,7 +1588,7 @@ export default function AdminAgentsPage() {
                 disabled={
                   resettingPassword
                 }
-                className="rounded-xl bg-blue-700 py-3 font-black text-white"
+                className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 py-3 font-black text-white shadow-md shadow-teal-700/20 hover:from-teal-700 hover:to-cyan-700"
               >
                 {resettingPassword
                   ? "Resetting..."

@@ -134,19 +134,28 @@ function AddSubAgentContent() {
    * follow-up workflow.
    */
 
+  const fromSource =
+    searchParams.get(
+      "from"
+    ) || "";
+
   const fromEnquiryWorkflow =
     Boolean(
       enquiryId
     );
 
   const returnPath =
-    fromEnquiryWorkflow
+    fromSource === "follow-ups"
       ? "/follow-ups"
+      : fromEnquiryWorkflow
+      ? "/enquiries"
       : "/customers/add";
 
   const returnLabel =
-    fromEnquiryWorkflow
+    fromSource === "follow-ups"
       ? "Back to Follow-ups"
+      : fromEnquiryWorkflow
+      ? "Back to Enquiries"
       : "Back to Add Customer";
 
   /* ------------------------------------------------------------------------ */
@@ -1142,6 +1151,10 @@ function AddSubAgentContent() {
                 notes:
                   form.notes.trim() ||
                   null,
+
+                enquiryId:
+                  enquiryId ||
+                  null,
               }),
           }
         );
@@ -1236,6 +1249,59 @@ function AddSubAgentContent() {
     }
   }
 
+  async function handleLinkExisting(existingId?: string) {
+    if (!enquiryId) return;
+
+    try {
+      setLoading(true);
+      setError("");
+      setMessage("");
+
+      const currentUserId =
+        userId ||
+        localStorage.getItem("userId") ||
+        "";
+
+      const response = await fetch("/api/sub-agents", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userId: currentUserId,
+          name: form.name.trim(),
+          phone: form.phone || null,
+          enquiryId,
+          linkExisting: true,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to link enquiry to sub-agent.");
+      }
+
+      setMessage(
+        data.message || "Enquiry converted and linked successfully."
+      );
+
+      window.setTimeout(() => {
+        router.push(returnPath);
+        router.refresh();
+      }, 700);
+    } catch (err) {
+      console.error("LINK SUB AGENT ERROR:", err);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to link enquiry."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   /* ------------------------------------------------------------------------ */
   /* UI                                                                       */
   /* ------------------------------------------------------------------------ */
@@ -1252,7 +1318,7 @@ function AddSubAgentContent() {
           onClick={
             handleBack
           }
-          className="mb-6 font-bold text-blue-700 hover:underline"
+          className="mb-6 font-bold text-teal-700 hover:underline"
         >
           ← {returnLabel}
         </button>
@@ -1277,9 +1343,9 @@ function AddSubAgentContent() {
 
           {/* HEADER */}
 
-          <div className="border-b bg-blue-50 px-6 py-7 md:px-8">
+          <div className="border-b bg-teal-50 px-6 py-7 md:px-8">
 
-            <p className="text-xs font-black uppercase tracking-wider text-blue-700">
+            <p className="text-xs font-black uppercase tracking-wider text-teal-700">
               Agent Network
             </p>
 
@@ -1343,7 +1409,7 @@ function AddSubAgentContent() {
               />
 
               {lookupLoading && (
-                <p className="mt-2 text-xs font-bold text-blue-700">
+                <p className="mt-2 text-xs font-bold text-teal-700">
                   Checking existing Sub-Agents...
                 </p>
               )}
@@ -1384,7 +1450,7 @@ function AddSubAgentContent() {
                               }
                             </p>
 
-                            <p className="text-sm font-semibold text-blue-700">
+                            <p className="text-sm font-semibold text-teal-700">
                               {
                                 subAgent.code
                               }{" "}
@@ -1395,7 +1461,7 @@ function AddSubAgentContent() {
 
                           </div>
 
-                          <span className="text-xs font-black text-blue-700">
+                          <span className="text-xs font-black text-teal-700">
                             Use Existing
                           </span>
 
@@ -1586,7 +1652,7 @@ function AddSubAgentContent() {
               />
 
               {pinLoading && (
-                <p className="mt-2 text-sm font-bold text-blue-700">
+                <p className="mt-2 text-sm font-bold text-teal-700">
                   Finding district and state...
                 </p>
               )}
@@ -1700,6 +1766,27 @@ function AddSubAgentContent() {
               </div>
             )}
 
+            {/* LINK EXISTING FOR ENQUIRY WORKFLOW */}
+
+            {fromEnquiryWorkflow && existingSubAgent && (
+              <div className="rounded-2xl border border-violet-300 bg-violet-50 p-4">
+                <p className="font-black text-violet-900 text-sm">
+                  🤝 Sub-Agent Already Registered: {existingSubAgent.code} - {existingSubAgent.name}
+                </p>
+                <p className="mt-1 text-xs font-medium text-violet-700">
+                  This Sub-Agent already exists in your Sub-Agent listing. Click below to mark this Enquiry as Converted and link it to this Sub-Agent.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void handleLinkExisting(existingSubAgent.id)}
+                  disabled={loading}
+                  className="mt-3 rounded-xl bg-violet-700 px-4 py-2.5 text-xs font-black text-white hover:bg-violet-800 disabled:opacity-50"
+                >
+                  🤝 Convert & Link Enquiry to {existingSubAgent.code}
+                </button>
+              </div>
+            )}
+
             {/* BUTTONS */}
 
             <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row">
@@ -1714,8 +1801,10 @@ function AddSubAgentContent() {
                 }
                 className="rounded-xl border px-5 py-3 font-black disabled:opacity-50"
               >
-                {fromEnquiryWorkflow
+                {fromSource === "follow-ups"
                   ? "Cancel & Back to Follow-ups"
+                  : fromEnquiryWorkflow
+                  ? "Cancel & Back to Enquiries"
                   : "Cancel"}
               </button>
 
@@ -1727,7 +1816,7 @@ function AddSubAgentContent() {
                     existingSubAgent
                   )
                 }
-                className="flex-1 rounded-xl bg-blue-700 px-5 py-3 font-black text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex-1 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 font-black text-white shadow-md hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {existingSubAgent
                   ? "Existing Sub-Agent"

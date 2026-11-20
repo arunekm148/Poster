@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
 FormEvent,
@@ -486,7 +486,7 @@ status ===
 status ===
 "CONTACTED"
 ) {
-return "border-blue-200 bg-blue-50 text-blue-800";
+return "border-teal-200 bg-teal-50 text-teal-800";
 }
 
 if (
@@ -1730,7 +1730,7 @@ className="inline-flex rounded-xl bg-gray-800 px-4 py-2.5 text-sm font-semibold 
 {selectedCustomerId && (
 <Link
 href="/renewals"
-className="inline-flex rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-bold text-blue-700"
+className="inline-flex rounded-xl border border-teal-200 bg-white px-4 py-2.5 text-sm font-bold text-teal-700 hover:bg-teal-50 transition"
 >
 View All Renewals
 </Link>
@@ -1751,7 +1751,7 @@ className="inline-flex rounded-xl border border-violet-200 bg-violet-50 px-4 py-
 
 <div>
 
-<p className="text-xs font-black uppercase tracking-wide text-blue-700">
+<p className="text-xs font-black uppercase tracking-wide text-teal-700">
 Renewal Management
 </p>
 
@@ -1791,7 +1791,7 @@ selectedSubAgentId
 )}`
 : "/policies/add"
 }
-className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-black text-white shadow-sm"
+className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:from-teal-700 hover:to-cyan-700 transition"
 >
 + Add Policy
 </Link>
@@ -1859,7 +1859,7 @@ setRenewalFilter(
 className={`rounded-xl border p-3 text-left shadow-sm ${
 renewalFilter ===
 "ALL"
-? "border-blue-400 bg-blue-50"
+? "border-teal-400 bg-teal-50"
 : "border-gray-200 bg-white"
 }`}
 >
@@ -1867,7 +1867,7 @@ renewalFilter ===
 Total Renewals
 </p>
 
-<p className="mt-1 text-2xl font-black text-blue-700">
+<p className="mt-1 text-2xl font-black text-teal-700">
 {
 renewalPolicies.length
 }
@@ -1955,7 +1955,7 @@ overdueCount
 {/* CURRENT VIEW */}
 
 {!loading && (
-<div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-white px-4 py-3 shadow-sm">
+<div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-100 bg-white px-4 py-3 shadow-sm">
 
 <div>
 
@@ -1971,7 +1971,7 @@ filterTitle
 
 </div>
 
-<span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-700">
+<span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-black text-teal-700">
 {
 filteredRenewals.length
 }{" "}
@@ -2002,7 +2002,7 @@ event.target.value
 )
 }
 placeholder="Search policy, customer, company, product or follow-up..."
-className="w-full rounded-lg border border-gray-300 bg-white p-3 font-semibold text-gray-950 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+className="w-full rounded-lg border border-gray-300 bg-white p-3 font-semibold text-gray-950 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
 />
 
 </div>
@@ -2156,7 +2156,7 @@ className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
 
 <div>
 
-<div className="inline-flex rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-black text-blue-700">
+<div className="inline-flex rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-black text-teal-700">
 {policy.policyNumber ||
 "Policy"}
 </div>
@@ -2418,7 +2418,7 @@ className="rounded-lg border border-violet-300 bg-white px-4 py-2 text-sm font-b
 href={
 renewalUrl
 }
-className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-black text-white"
+className="rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2 text-sm font-black text-white hover:from-teal-700 hover:to-cyan-700"
 >
 🔄 Renew Policy
 </Link>

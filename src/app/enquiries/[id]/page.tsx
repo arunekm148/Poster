@@ -210,7 +210,7 @@ function getStatusStyle(
     return "border-red-200 bg-red-50 text-red-800";
   }
 
-  return "border-blue-200 bg-blue-50 text-blue-800";
+  return "border-teal-200 bg-teal-50 text-teal-800";
 }
 
 function getLeadType(
@@ -614,13 +614,13 @@ export default function EnquiryDetailsPage() {
           enquiry && (
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
 
-              <div className="border-b bg-gradient-to-r from-blue-700 to-indigo-700 p-6 text-white">
+              <div className="border-b bg-gradient-to-r from-teal-700 to-cyan-700 p-6 text-white">
 
                 <div className="flex flex-wrap items-start justify-between gap-3">
 
                   <div>
 
-                    <p className="text-xs font-black uppercase tracking-wider text-blue-100">
+                    <p className="text-xs font-black uppercase tracking-wider text-cyan-200">
                       Enquiry Details
                     </p>
 
@@ -630,7 +630,7 @@ export default function EnquiryDetailsPage() {
                     </h1>
 
                     {phone && (
-                      <p className="mt-2 font-bold text-blue-100">
+                      <p className="mt-2 font-bold text-teal-100">
                         📱 {phone}
                       </p>
                     )}
@@ -660,7 +660,7 @@ export default function EnquiryDetailsPage() {
                       leadType ===
                       "SUB_AGENT"
                         ? "bg-violet-100 text-violet-800"
-                        : "bg-blue-100 text-blue-800"
+                        : "bg-teal-100 text-teal-800"
                     }`}
                   >
                     {leadType ===
@@ -783,7 +783,7 @@ export default function EnquiryDetailsPage() {
 
                     <Link
                       href={`/enquiries/${enquiry.id}/edit`}
-                      className="rounded-xl border border-blue-300 bg-blue-50 px-4 py-2.5 text-sm font-black text-blue-800"
+                      className="rounded-xl border border-teal-300 bg-teal-50 px-4 py-2.5 text-sm font-black text-teal-800 hover:bg-teal-100 transition"
                     >
                       ✏️ Edit Enquiry
                     </Link>
