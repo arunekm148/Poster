@@ -325,6 +325,7 @@ export default function MotorCalculatorPage() {
         tpPremium: tpResult.tpPremium,
         tpSlab: tpResult.slab,
         tpDesc: tpResult.description,
+        imt23Premium: prev?.imt23Premium || 0,
         imt47Premium,
       }));
 
@@ -402,6 +403,7 @@ export default function MotorCalculatorPage() {
         tpPremium: tpCalc.tpPremium,
         tpSlab: tpCalc.slab,
         tpDesc: tpCalc.description,
+        imt23Premium: prev?.imt23Premium || 0,
         imt47Premium: effectiveVehicleType === "MISC_D_CEV" ? calculateImt47Premium(num(nextForm.idv)) : 0,
       }));
     }

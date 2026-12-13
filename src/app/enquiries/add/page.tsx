@@ -5,14 +5,20 @@ import {
   Suspense,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import {
   useRouter,
   useSearchParams,
 } from "next/navigation";
+import { EnquiryLeadType } from "@/lib/followUpUsers";
+import SubAgentSourcePicker, {
+  RenewalSourceMode,
+  SubAgentOptionItem,
+} from "@/components/SubAgentSourcePicker";
 
-type LeadType = "CUSTOMER" | "SUB_AGENT";
+type LeadType = EnquiryLeadType;
 
 type Customer = {
   id: string;
@@ -74,6 +80,39 @@ function normalizePhone(value: string) {
   return value.replace(/\D/g, "").slice(0, 10);
 }
 
+function formatDateTimeInputLocal(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
+const RENEWAL_FOLLOW_UP_QUICK_DATES: {
+  label: string;
+  daysOffset?: number;
+  monthsOffset?: number;
+  hours: number;
+}[] = [
+  { label: "Today 5 PM", daysOffset: 0, hours: 17 },
+  { label: "Tomorrow 10 AM", daysOffset: 1, hours: 10 },
+  { label: "+1 Week", daysOffset: 7, hours: 10 },
+  { label: "+1 Month", monthsOffset: 1, hours: 10 },
+];
+
+function buildQuickRenewalDate(option: (typeof RENEWAL_FOLLOW_UP_QUICK_DATES)[number]): string {
+  const target = new Date();
+  if (option.monthsOffset) {
+    target.setMonth(target.getMonth() + option.monthsOffset);
+  }
+  if (option.daysOffset) {
+    target.setDate(target.getDate() + option.daysOffset);
+  }
+  target.setHours(option.hours, 0, 0, 0);
+  return formatDateTimeInputLocal(target);
+}
+
 export default function AddEnquiryPage() {
   return (
     <Suspense
@@ -100,9 +139,27 @@ function AddEnquiryContent() {
   const [businessType, setBusinessType] = useState(
     searchParams.get("businessType") || ""
   );
+  const initialLeadParam = String(
+    searchParams.get("leadType") || ""
+  ).toUpperCase();
+
   const [leadType, setLeadType] = useState<LeadType>(
-    searchParams.get("leadType") === "SUB_AGENT" ? "SUB_AGENT" : "CUSTOMER"
+    initialLeadParam === "RENEWAL_FOLLOW_UP"
+      ? "RENEWAL_FOLLOW_UP"
+      : initialLeadParam === "SUB_AGENT"
+        ? "SUB_AGENT"
+        : "CUSTOMER"
   );
+  const [renewalFollowUpDate, setRenewalFollowUpDate] = useState("");
+  const [renewalNotes, setRenewalNotes] = useState("");
+  const [renewalSourceMode, setRenewalSourceMode] =
+    useState<RenewalSourceMode>("DIRECT");
+  const [subAgents, setSubAgents] = useState<SubAgentOptionItem[]>([]);
+  const [loadingSubAgents, setLoadingSubAgents] = useState(false);
+  const [selectedSubAgentId, setSelectedSubAgentId] = useState(
+    searchParams.get("subAgentId") || ""
+  );
+  const renewalDateInputRef = useRef<HTMLInputElement | null>(null);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -117,7 +174,31 @@ function AddEnquiryContent() {
     }
 
     setUserId(activeUserId);
-  }, []);
+    if (searchParams.get("subAgentId")) {
+      setRenewalSourceMode("SUB_AGENT");
+    }
+
+    void (async () => {
+      try {
+        setLoadingSubAgents(true);
+        const res = await fetch(
+          `/api/sub-agents?userId=${encodeURIComponent(activeUserId)}&activeOnly=true`,
+          {
+            cache: "no-store",
+            credentials: "include",
+          }
+        );
+        const data: { subAgents?: SubAgentOptionItem[] } = await res
+          .json()
+          .catch(() => ({}));
+        setSubAgents(Array.isArray(data.subAgents) ? data.subAgents : []);
+      } catch {
+        setSubAgents([]);
+      } finally {
+        setLoadingSubAgents(false);
+      }
+    })();
+  }, [searchParams]);
 
   const canSave = useMemo(
     () =>
@@ -172,7 +253,9 @@ function AddEnquiryContent() {
   async function createLightCustomer(
     activeUserId: string,
     cleanName: string,
-    cleanPhone: string
+    cleanPhone: string,
+    sourceType: "SELF" | "SUB_AGENT" = "SELF",
+    subAgentId: string | null = null
   ) {
     const response = await fetch("/api/customers", {
       method: "POST",
@@ -184,7 +267,8 @@ function AddEnquiryContent() {
         userId: activeUserId,
         name: cleanName,
         phone: cleanPhone,
-        sourceType: "SELF",
+        sourceType,
+        subAgentId: sourceType === "SUB_AGENT" ? subAgentId : null,
         isActive: true,
       }),
     });
@@ -250,6 +334,25 @@ function AddEnquiryContent() {
         throw new Error("Please select business type.");
       }
 
+      if (
+        leadType === "RENEWAL_FOLLOW_UP" &&
+        renewalSourceMode === "SUB_AGENT" &&
+        !selectedSubAgentId
+      ) {
+        throw new Error(
+          "Please select a Sub Agent from the list or click + Create Sub Agent."
+        );
+      }
+
+      const useSubAgentSource =
+        leadType === "RENEWAL_FOLLOW_UP" &&
+        renewalSourceMode === "SUB_AGENT" &&
+        Boolean(selectedSubAgentId);
+
+      const selectedSubAgent = useSubAgentSource
+        ? subAgents.find((item) => item.id === selectedSubAgentId)
+        : undefined;
+
       const existingCustomer = await findExistingCustomer(
         activeUserId,
         cleanPhone
@@ -260,13 +363,59 @@ function AddEnquiryContent() {
         (await createLightCustomer(
           activeUserId,
           cleanName,
-          cleanPhone
+          cleanPhone,
+          useSubAgentSource ? "SUB_AGENT" : "SELF",
+          useSubAgentSource ? selectedSubAgentId : null
         ));
 
       const marker =
+        leadType === "RENEWAL_FOLLOW_UP"
+          ? "[LEAD_TYPE:RENEWAL_FOLLOW_UP]"
+          : leadType === "SUB_AGENT"
+            ? "[LEAD_TYPE:SUB_AGENT]"
+            : "[LEAD_TYPE:CUSTOMER]";
+
+      const cleanRenewalNotes = renewalNotes.trim();
+      const subAgentLabel = selectedSubAgent
+        ? `${selectedSubAgent.name}${selectedSubAgent.code ? ` (${selectedSubAgent.code})` : ""}`
+        : "";
+
+      const parsedNextFollowUp =
+        leadType === "RENEWAL_FOLLOW_UP" && renewalFollowUpDate
+          ? new Date(renewalFollowUpDate)
+          : null;
+
+      if (
+        parsedNextFollowUp &&
+        Number.isNaN(parsedNextFollowUp.getTime())
+      ) {
+        throw new Error("Please select a valid renewal follow-up date & time.");
+      }
+
+      const nextFollowUpIso = parsedNextFollowUp
+        ? parsedNextFollowUp.toISOString()
+        : null;
+
+      const sourceTag =
+        leadType === "RENEWAL_FOLLOW_UP"
+          ? useSubAgentSource && subAgentLabel
+            ? `[RENEWAL_SOURCE:SUB_AGENT · ${subAgentLabel}]`
+            : "[RENEWAL_SOURCE:DIRECT]"
+          : "";
+
+      const remarksValue =
+        leadType === "RENEWAL_FOLLOW_UP"
+          ? [marker, sourceTag, cleanRenewalNotes].filter(Boolean).join(" ")
+          : marker;
+
+      const requirementValue =
         leadType === "SUB_AGENT"
-          ? "[LEAD_TYPE:SUB_AGENT]"
-          : "[LEAD_TYPE:CUSTOMER]";
+          ? "Sub-Agent Lead"
+          : leadType === "RENEWAL_FOLLOW_UP"
+            ? useSubAgentSource && subAgentLabel
+              ? `Renewal Follow-up (Non-entered Case · Sub Agent: ${subAgentLabel})`
+              : "Renewal Follow-up (Non-entered Case · Direct)"
+            : null;
 
       const response = await fetch("/api/enquiries", {
         method: "POST",
@@ -277,14 +426,12 @@ function AddEnquiryContent() {
         body: JSON.stringify({
           userId: activeUserId,
           customerId,
+          subAgentId: useSubAgentSource ? selectedSubAgentId : null,
           businessType,
-          requirement:
-            leadType === "SUB_AGENT"
-              ? "Sub-Agent Lead"
-              : null,
-          remarks: marker,
+          requirement: requirementValue,
+          remarks: remarksValue,
           enquiryDate: todayForInput(),
-          nextFollowUpDate: null,
+          nextFollowUpDate: nextFollowUpIso,
         }),
       });
 
@@ -300,12 +447,42 @@ function AddEnquiryContent() {
         throw new Error(data.message || "Unable to create enquiry.");
       }
 
-      setSuccess("Enquiry saved successfully.");
-
       const enquiryId =
         data.enquiry?.id ||
         data.data?.id ||
         "";
+
+      if (leadType === "RENEWAL_FOLLOW_UP" && enquiryId) {
+        const defaultFollowUpNote = useSubAgentSource && subAgentLabel
+          ? `Renewal follow-up (Sub Agent: ${subAgentLabel}, non-entered policy).`
+          : "Renewal follow-up added (Direct, non-entered policy).";
+
+        await fetch("/api/follow-ups", {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            userId: activeUserId,
+            customerId,
+            enquiryId,
+            comment: cleanRenewalNotes
+              ? useSubAgentSource && subAgentLabel
+                ? `Sub Agent: ${subAgentLabel} — ${cleanRenewalNotes}`
+                : cleanRenewalNotes
+              : defaultFollowUpNote,
+            followUpDate: new Date().toISOString(),
+            nextFollowUpDate: nextFollowUpIso,
+          }),
+        }).catch(() => null);
+      }
+
+      setSuccess(
+        leadType === "RENEWAL_FOLLOW_UP"
+          ? "Renewal follow-up saved successfully."
+          : "Enquiry saved successfully."
+      );
 
       window.setTimeout(() => {
         if (enquiryId) {
@@ -409,7 +586,7 @@ function AddEnquiryContent() {
                 Lead Type *
               </label>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <LeadTypeButton
                   active={leadType === "CUSTOMER"}
                   title="Customer"
@@ -423,6 +600,15 @@ function AddEnquiryContent() {
                   icon="🤝"
                   onClick={() => setLeadType("SUB_AGENT")}
                 />
+
+                <LeadTypeButton
+                  active={leadType === "RENEWAL_FOLLOW_UP"}
+                  title="Renewal Follow-up"
+                  subtitle="Non-entered policy case"
+                  icon="🔄"
+                  accent="orange"
+                  onClick={() => setLeadType("RENEWAL_FOLLOW_UP")}
+                />
               </div>
 
               {leadType === "SUB_AGENT" && (
@@ -430,14 +616,136 @@ function AddEnquiryContent() {
                   This lead can later be converted to a Sub Agent from the enquiry page.
                 </p>
               )}
+
+              {leadType === "RENEWAL_FOLLOW_UP" && (
+                <div className="mt-3 space-y-3 rounded-2xl border border-orange-200 bg-orange-50/60 p-4">
+                  <div>
+                    <p className="text-xs font-black uppercase tracking-wider text-orange-800">
+                      🔄 Non-Entered Renewal Case Details
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold text-slate-600">
+                      Choose Direct or a Sub Agent from your database, or create a new Sub Agent right here.
+                    </p>
+                  </div>
+
+                  <SubAgentSourcePicker
+                    userId={userId || getLoggedInUserId()}
+                    sourceMode={renewalSourceMode}
+                    allowAllOption={false}
+                    selectedSubAgentId={selectedSubAgentId}
+                    subAgents={subAgents}
+                    loadingSubAgents={loadingSubAgents}
+                    onSourceModeChange={setRenewalSourceMode}
+                    onSubAgentSelect={(id) => setSelectedSubAgentId(id)}
+                    onSubAgentCreated={(created) =>
+                      setSubAgents((prev) =>
+                        prev.some((item) => item.id === created.id)
+                          ? prev
+                          : [created, ...prev]
+                      )
+                    }
+                    label="Renewal Source (Direct or Sub Agent) *"
+                  />
+
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="renewal-followup-datetime"
+                        className="block text-xs font-black text-slate-800"
+                      >
+                        Next Renewal Follow-up Date & Time (Optional)
+                      </label>
+                      {renewalFollowUpDate && (
+                        <button
+                          type="button"
+                          onClick={() => setRenewalFollowUpDate("")}
+                          className="text-xs font-bold text-rose-700 hover:underline"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-stretch gap-2">
+                      <input
+                        id="renewal-followup-datetime"
+                        ref={renewalDateInputRef}
+                        type="datetime-local"
+                        value={renewalFollowUpDate}
+                        style={{ colorScheme: "light" }}
+                        onChange={(e) => setRenewalFollowUpDate(e.target.value)}
+                        className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const el = renewalDateInputRef.current as
+                            | (HTMLInputElement & { showPicker?: () => void })
+                            | null;
+                          if (!el) return;
+                          el.focus();
+                          try {
+                            el.showPicker?.();
+                          } catch {
+                            el.click();
+                          }
+                        }}
+                        className="shrink-0 rounded-xl border border-orange-300 bg-white px-3 py-2 text-xs font-black text-orange-700 hover:bg-orange-100"
+                      >
+                        📅 Pick
+                      </button>
+                    </div>
+
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {RENEWAL_FOLLOW_UP_QUICK_DATES.map((opt) => (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          onClick={() =>
+                            setRenewalFollowUpDate(buildQuickRenewalDate(opt))
+                          }
+                          className="rounded-lg border border-orange-200 bg-white px-2.5 py-1 text-[11px] font-bold text-orange-800 hover:bg-orange-100"
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="renewal-followup-notes"
+                      className="mb-1.5 block text-xs font-black text-slate-800"
+                    >
+                      Existing Policy / Vehicle / Renewal Note (Optional)
+                    </label>
+                    <textarea
+                      id="renewal-followup-notes"
+                      rows={2}
+                      value={renewalNotes}
+                      onChange={(e) => setRenewalNotes(e.target.value)}
+                      placeholder="e.g. Vehicle No., Current Insurer, Policy Expiry Date..."
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
             <button
               type="submit"
               disabled={!canSave}
-              className="w-full rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3.5 font-black text-white shadow-md shadow-teal-700/20 hover:from-teal-700 hover:to-cyan-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className={`w-full rounded-xl px-5 py-3.5 font-black text-white shadow-md disabled:cursor-not-allowed disabled:opacity-50 ${
+                leadType === "RENEWAL_FOLLOW_UP"
+                  ? "bg-gradient-to-r from-orange-600 to-amber-600 shadow-orange-700/20 hover:from-orange-700 hover:to-amber-700"
+                  : "bg-gradient-to-r from-teal-600 to-cyan-600 shadow-teal-700/20 hover:from-teal-700 hover:to-cyan-700"
+              }`}
             >
-              {saving ? "Saving..." : "Save Enquiry"}
+              {saving
+                ? "Saving..."
+                : leadType === "RENEWAL_FOLLOW_UP"
+                  ? "Save Renewal Follow-up"
+                  : "Save Enquiry"}
             </button>
           </form>
         </div>
@@ -469,26 +777,40 @@ function Field({
 function LeadTypeButton({
   active,
   title,
+  subtitle,
   icon,
+  accent = "teal",
   onClick,
 }: {
   active: boolean;
   title: string;
+  subtitle?: string;
   icon: string;
+  accent?: "teal" | "orange";
   onClick: () => void;
 }) {
+  const activeStyle =
+    accent === "orange"
+      ? "border-orange-500 bg-orange-50 ring-2 ring-orange-100"
+      : "border-teal-500 bg-teal-50 ring-2 ring-teal-100";
+
   return (
     <button
       type="button"
       onClick={onClick}
       className={`rounded-2xl border p-4 text-left transition ${
         active
-          ? "border-teal-500 bg-teal-50 ring-2 ring-teal-100"
+          ? activeStyle
           : "border-slate-200 bg-white hover:border-teal-300"
       }`}
     >
       <div className="text-2xl">{icon}</div>
       <p className="mt-2 font-black">{title}</p>
+      {subtitle && (
+        <p className="mt-0.5 text-[11px] font-bold text-slate-500">
+          {subtitle}
+        </p>
+      )}
     </button>
   );
 }

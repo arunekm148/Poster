@@ -2190,7 +2190,7 @@ ${activeResult.pa > 0 ? `• Owner-Driver CPA (₹15L): +${money(activeResult.pa
                         <div className="flex items-center gap-2 text-[11px] font-bold mt-1">
                           <span className="text-slate-600">IIB Verification:</span>
                           <span className={`px-2 py-0.5 rounded text-[10px] ${iibData.hasClaim ? "bg-rose-100 text-rose-900 font-black" : "bg-emerald-100 text-emerald-900"}`}>
-                            {iibData.hasClaim ? "⚠️ Prior Claim Recorded (NCB: 0%)" : `✓ Claim-Free (${iibData.claimsCount} claims) • Entitled Renewal NCB: ${iibData.entitledRenewalNcb}%`}
+                            {iibData.hasClaim ? "⚠️ Prior Claim Recorded (NCB: 0%)" : `✓ Claim-Free (${iibData.claimCount} claims) • Entitled Renewal NCB: ${iibData.entitledRenewalNcb}%`}
                           </span>
                         </div>
                       )}

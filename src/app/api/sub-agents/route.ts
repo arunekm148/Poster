@@ -1937,8 +1937,9 @@ export async function POST(
             where: { enquiryId: rawEnquiryId, status: "PENDING" },
             data: {
               status: "COMPLETED",
+              outcome: "BUSINESS_CLOSED",
+              actionType: "BUSINESS_CLOSED",
               completedAt: now,
-              resultRemarks: `Converted to existing Sub-Agent (${duplicatePhone.code} - ${duplicatePhone.name})`,
             },
           });
 
@@ -2019,8 +2020,9 @@ export async function POST(
             where: { enquiryId: rawEnquiryId, status: "PENDING" },
             data: {
               status: "COMPLETED",
+              outcome: "BUSINESS_CLOSED",
+              actionType: "BUSINESS_CLOSED",
               completedAt: now,
-              resultRemarks: `Converted to existing Sub-Agent (${duplicateName.code} - ${duplicateName.name})`,
             },
           });
 
@@ -2166,8 +2168,9 @@ export async function POST(
                 },
                 data: {
                   status: "COMPLETED",
+                  outcome: "BUSINESS_CLOSED",
+                  actionType: "BUSINESS_CLOSED",
                   completedAt: now,
-                  resultRemarks: `Converted to Sub-Agent (${code} - ${name})`,
                 },
               });
             }

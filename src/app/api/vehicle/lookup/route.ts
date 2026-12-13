@@ -452,17 +452,25 @@ async function processVehicleLookup(rawNumber: string) {
       });
 
       if (dbPolicy) {
+        const rawMotorClass = String(dbPolicy.motorVehicleClass || "");
         const vClass: VehicleType =
-          dbPolicy.motorVehicleClass === "TWO_WHEELER"
+          rawMotorClass === "TWO_WHEELER"
             ? "TWO_WHEELER"
-            : dbPolicy.motorVehicleClass === "MISC_D_CEV"
+            : rawMotorClass === "MISC_D_CEV" || rawMotorClass === "MISC_SPECIAL"
             ? "MISC_D_CEV"
             : "PRIVATE_CAR";
 
         const mfgYear = dbPolicy.vehicleYear || new Date().getFullYear();
         const currentYear = new Date().getFullYear();
         const age = Math.max(0, currentYear - mfgYear);
-        const savedIdv = Number(dbPolicy.vehicleIdv) || calculateAutoIdv(vClass, dbPolicy.vehicleMake, dbPolicy.vehicleModel, age).idv;
+        const savedIdv =
+          Number(dbPolicy.vehicleIdv) ||
+          calculateAutoIdv(
+            vClass,
+            dbPolicy.vehicleMake || "",
+            dbPolicy.vehicleModel || "",
+            age
+          ).idv;
 
         return NextResponse.json({
           success: true,

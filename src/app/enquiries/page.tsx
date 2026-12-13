@@ -2,6 +2,33 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import FollowUpExportBar from "@/components/FollowUpExportBar";
+import StaffPerformanceChart from "@/components/StaffPerformanceChart";
+import {
+  EnquiryLeadType,
+  EnquiryStaffRef,
+  FOLLOW_UP_DATE_PRESETS,
+  FollowUpActorRecord,
+  FollowUpDateField,
+  FollowUpDatePreset,
+  RegisteredStaffMember,
+  UserFollowUpBucket,
+  buildUserFilterOptions,
+  computeStaffPerformanceStats,
+  doesActorMatchFilterKey,
+  doesEnquiryMatchUserFilter,
+  doesIstDateMatchRange,
+  formatIstDateKeyShort,
+  formatUserFilterOptionLabel,
+  getEnquiryLeadTypeBadge,
+  getFollowUpTargetDateValue,
+  getIstDateKey,
+  getSimpleFollowUpStatusMeta,
+  groupFollowUpsByUser,
+  resolveEnquiryLeadType,
+  resolveFollowUpDateRange,
+  resolveSimpleFollowUpStatus,
+} from "@/lib/followUpUsers";
 
 type Customer = {
   id?: string;
@@ -9,6 +36,13 @@ type Customer = {
   name?: string | null;
   phone?: string | null;
   email?: string | null;
+};
+
+type EnquirySubAgentRef = {
+  id: string;
+  name?: string | null;
+  code?: string | null;
+  phone?: string | null;
 };
 
 type Enquiry = {
@@ -21,10 +55,23 @@ type Enquiry = {
   enquiryDate?: string | null;
   nextFollowUpDate?: string | null;
   customer?: Customer | null;
+  originStaffId?: string | null;
+  originSupervisorId?: string | null;
+  assignedStaffId?: string | null;
+  assignedSupervisorId?: string | null;
+  originSubAgentId?: string | null;
+  assignedSubAgentId?: string | null;
+  originStaff?: EnquiryStaffRef | null;
+  originSupervisor?: EnquiryStaffRef | null;
+  assignedStaff?: EnquiryStaffRef | null;
+  assignedSupervisor?: EnquiryStaffRef | null;
+  originSubAgent?: EnquirySubAgentRef | null;
+  assignedSubAgent?: EnquirySubAgentRef | null;
 };
 
-type LeadType = "CUSTOMER" | "SUB_AGENT";
+type LeadType = EnquiryLeadType;
 type SummaryFilter = "ALL" | "OPEN" | "FOLLOW_UP" | "CONVERTED";
+type FollowUpStatusTab = "ALL" | "PENDING" | "COMPLETED" | "CLOSED";
 
 type EnquiryApiResponse = {
   success?: boolean;
@@ -32,6 +79,27 @@ type EnquiryApiResponse = {
   enquiries?: Enquiry[];
   data?: Enquiry[];
 };
+
+type FollowUpListResponse = {
+  success?: boolean;
+  agent?: { id?: string; name?: string | null };
+  followUps?: FollowUpActorRecord[];
+};
+
+function formatIstDateTime(value?: string | null): string {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "-";
+  return date.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
 
 function getLoggedInUserId(): string {
   if (typeof window === "undefined") return "";
@@ -91,8 +159,7 @@ function getStatusStyle(status?: string | null): string {
 }
 
 function getLeadType(enquiry: Enquiry): LeadType {
-  const marker = `${enquiry.remarks || ""} ${enquiry.requirement || ""}`.toUpperCase();
-  return marker.includes("SUB_AGENT") || marker.includes("SUB-AGENT") ? "SUB_AGENT" : "CUSTOMER";
+  return resolveEnquiryLeadType(enquiry.remarks, enquiry.requirement);
 }
 
 function cleanPhoneNumber(value?: string | null): string {
@@ -112,10 +179,21 @@ function matchesSummaryFilter(enquiry: Enquiry, filter: SummaryFilter): boolean 
 
 export default function EnquiriesPage() {
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+  const [followUps, setFollowUps] = useState<FollowUpActorRecord[]>([]);
+  const [registeredStaff, setRegisteredStaff] = useState<RegisteredStaffMember[]>([]);
+  const [agentName, setAgentName] = useState("");
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [summaryFilter, setSummaryFilter] = useState<SummaryFilter>("ALL");
+  const [selectedUserKey, setSelectedUserKey] = useState("ALL");
+  const [followUpStatusTab, setFollowUpStatusTab] = useState<FollowUpStatusTab>("ALL");
+  const [datePreset, setDatePreset] = useState<FollowUpDatePreset>("ALL");
+  const [dateField, setDateField] = useState<FollowUpDateField>("FOLLOW_UP_DATE");
+  const [customFromDate, setCustomFromDate] = useState("");
+  const [customToDate, setCustomToDate] = useState("");
+  const [showUserFollowUps, setShowUserFollowUps] = useState(true);
+  const [expandedUserKeys, setExpandedUserKeys] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     void loadEnquiries();
@@ -131,11 +209,26 @@ export default function EnquiriesPage() {
         throw new Error("Logged-in user information was not found. Please login again.");
       }
 
-      const response = await fetch(`/api/enquiries?userId=${encodeURIComponent(userId)}`, {
-        cache: "no-store",
-        credentials: "include",
-      });
+      const [enquiriesResult, followUpsResult, staffResult] = await Promise.allSettled([
+        fetch(`/api/enquiries?userId=${encodeURIComponent(userId)}`, {
+          cache: "no-store",
+          credentials: "include",
+        }),
+        fetch(`/api/follow-ups?userId=${encodeURIComponent(userId)}`, {
+          cache: "no-store",
+          credentials: "include",
+        }),
+        fetch(`/api/staff?userId=${encodeURIComponent(userId)}`, {
+          cache: "no-store",
+          credentials: "include",
+        }),
+      ]);
 
+      if (enquiriesResult.status !== "fulfilled") {
+        throw new Error("Unable to load enquiries.");
+      }
+
+      const response = enquiriesResult.value;
       const data: EnquiryApiResponse = await response.json().catch(() => ({}));
 
       if (!response.ok || data.success === false) {
@@ -151,21 +244,140 @@ export default function EnquiriesPage() {
         : [];
 
       setEnquiries(list);
+
+      if (followUpsResult.status === "fulfilled" && followUpsResult.value.ok) {
+        const followUpData: FollowUpListResponse = await followUpsResult.value
+          .json()
+          .catch(() => ({}));
+        setAgentName(String(followUpData.agent?.name || ""));
+        setFollowUps(Array.isArray(followUpData.followUps) ? followUpData.followUps : []);
+      } else {
+        setFollowUps([]);
+      }
+
+      if (staffResult.status === "fulfilled" && staffResult.value.ok) {
+        const staffData: { success?: boolean; staff?: RegisteredStaffMember[] } =
+          await staffResult.value.json().catch(() => ({}));
+        setRegisteredStaff(Array.isArray(staffData.staff) ? staffData.staff : []);
+      } else {
+        setRegisteredStaff([]);
+      }
     } catch (err) {
       console.error("LOAD ENQUIRIES ERROR:", err);
       setEnquiries([]);
+      setFollowUps([]);
+      setRegisteredStaff([]);
       setError(err instanceof Error ? err.message : "Unable to load enquiries.");
     } finally {
       setLoading(false);
     }
   }
 
-  // Optimized single-pass memoization for summary counts and filtered list
-  const { counts, filteredEnquiries } = useMemo(() => {
+  const activeDateRange = useMemo(
+    () => resolveFollowUpDateRange(datePreset, customFromDate, customToDate),
+    [datePreset, customFromDate, customToDate]
+  );
+
+  const isDateFilterActive =
+    datePreset !== "ALL" && Boolean(activeDateRange.from || activeDateRange.to);
+
+  const dateScopedFollowUps = useMemo(() => {
+    if (!isDateFilterActive) return followUps;
+    return followUps.filter((item) =>
+      doesIstDateMatchRange(
+        getFollowUpTargetDateValue(item, dateField),
+        activeDateRange
+      )
+    );
+  }, [followUps, isDateFilterActive, dateField, activeDateRange]);
+
+  const allUserOptions = useMemo(() => {
+    const allBuckets = groupFollowUpsByUser(dateScopedFollowUps, agentName);
+    return buildUserFilterOptions(allBuckets, registeredStaff, agentName);
+  }, [dateScopedFollowUps, registeredStaff, agentName]);
+
+  const dateScopedEnquiries = useMemo(() => {
+    if (!isDateFilterActive) return enquiries;
+
+    const enquiryIdsWithFollowUpInRange = new Set<string>();
+    for (const fu of dateScopedFollowUps) {
+      if (fu.enquiryId) enquiryIdsWithFollowUpInRange.add(fu.enquiryId);
+    }
+
+    return enquiries.filter((enquiry) => {
+      if (enquiryIdsWithFollowUpInRange.has(enquiry.id)) return true;
+      const enquiryTargetDate =
+        dateField === "NEXT_FOLLOW_UP_DATE"
+          ? enquiry.nextFollowUpDate
+          : enquiry.enquiryDate;
+      return doesIstDateMatchRange(enquiryTargetDate, activeDateRange);
+    });
+  }, [enquiries, isDateFilterActive, dateScopedFollowUps, dateField, activeDateRange]);
+
+  const staffPerformanceStats = useMemo(
+    () =>
+      computeStaffPerformanceStats(
+        dateScopedEnquiries,
+        dateScopedFollowUps,
+        allUserOptions,
+        agentName
+      ),
+    [dateScopedEnquiries, dateScopedFollowUps, allUserOptions, agentName]
+  );
+
+  // Optimized single-pass memoization for summary counts, enquiry list, and user-wise follow-ups
+  const { counts, filteredEnquiries, latestFollowUpByEnquiry } = useMemo(() => {
     const query = search.trim().toLowerCase();
-    const countsMap = { open: 0, followUp: 0, converted: 0 };
+    const countsMap = { total: 0, open: 0, followUp: 0, converted: 0 };
+
+    const followUpsByEnquiryMap = new Map<string, FollowUpActorRecord[]>();
+    const latestMap = new Map<string, FollowUpActorRecord>();
+    for (const item of followUps) {
+      if (item.enquiryId && !latestMap.has(item.enquiryId)) {
+        latestMap.set(item.enquiryId, item);
+      }
+    }
+
+    for (const item of dateScopedFollowUps) {
+      if (!item.enquiryId) continue;
+      const list = followUpsByEnquiryMap.get(item.enquiryId);
+      if (list) {
+        list.push(item);
+      } else {
+        followUpsByEnquiryMap.set(item.enquiryId, [item]);
+      }
+    }
 
     const filtered = enquiries.filter((enquiry) => {
+      const enquiryFollowUpsInScope = followUpsByEnquiryMap.get(enquiry.id) || [];
+      if (
+        !doesEnquiryMatchUserFilter(
+          enquiry,
+          enquiryFollowUpsInScope,
+          selectedUserKey,
+          allUserOptions,
+          agentName
+        )
+      ) {
+        return false;
+      }
+
+      if (isDateFilterActive) {
+        const hasFollowUpInRange = enquiryFollowUpsInScope.length > 0;
+        const enquiryTargetDate =
+          dateField === "NEXT_FOLLOW_UP_DATE"
+            ? enquiry.nextFollowUpDate
+            : enquiry.enquiryDate;
+        const hasEnquiryDateInRange = doesIstDateMatchRange(
+          enquiryTargetDate,
+          activeDateRange
+        );
+        if (!hasFollowUpInRange && !hasEnquiryDateInRange) {
+          return false;
+        }
+      }
+
+      countsMap.total++;
       const status = normalizeStatus(enquiry.status);
 
       if (status === "NEW" || status === "OPEN") countsMap.open++;
@@ -176,18 +388,102 @@ export default function EnquiriesPage() {
       if (!query) return true;
 
       const customer = enquiry.customer;
+      const latestFu = latestMap.get(enquiry.id);
       return [
         enquiry.enquiryId,
         customer?.name,
         customer?.phone,
         enquiry.businessType,
         enquiry.status,
+        enquiry.originStaff?.name,
+        enquiry.assignedStaff?.name,
         getLeadType(enquiry),
+        latestFu?.comment,
+        latestFu?.createdByName,
+        latestFu?.createdByStaff?.name,
       ].some((val) => String(val || "").toLowerCase().includes(query));
     });
 
-    return { counts: countsMap, filteredEnquiries: filtered };
-  }, [enquiries, search, summaryFilter]);
+    return {
+      counts: countsMap,
+      filteredEnquiries: filtered,
+      latestFollowUpByEnquiry: latestMap,
+    };
+  }, [
+    enquiries,
+    followUps,
+    dateScopedFollowUps,
+    isDateFilterActive,
+    dateField,
+    activeDateRange,
+    search,
+    summaryFilter,
+    selectedUserKey,
+    allUserOptions,
+    agentName,
+  ]);
+
+  const {
+    visibleUserBuckets,
+    filteredFollowUpCount,
+    exportMatchedFollowUps,
+  } = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    const searchMatched = dateScopedFollowUps.filter((item) => {
+      const statusMeta = getSimpleFollowUpStatusMeta(resolveSimpleFollowUpStatus(item));
+      if (followUpStatusTab !== "ALL" && statusMeta.bucket !== followUpStatusTab) {
+        return false;
+      }
+
+      if (!query) return true;
+
+      return [
+        item.customer?.name,
+        item.customer?.phone,
+        item.customer?.customerId,
+        item.enquiry?.businessType,
+        item.comment,
+        item.createdByName,
+        item.createdByStaff?.name,
+        item.createdByStaff?.staffCode,
+        statusMeta.label,
+      ].some((val) => String(val || "").toLowerCase().includes(query));
+    });
+
+    const buckets = groupFollowUpsByUser(searchMatched, agentName);
+    const activeUserBuckets = buckets.filter((bucket) =>
+      doesActorMatchFilterKey(bucket.actor, selectedUserKey, allUserOptions)
+    );
+
+    return {
+      visibleUserBuckets: activeUserBuckets,
+      filteredFollowUpCount: searchMatched.length,
+      exportMatchedFollowUps: searchMatched,
+    };
+  }, [
+    dateScopedFollowUps,
+    agentName,
+    search,
+    followUpStatusTab,
+    selectedUserKey,
+    allUserOptions,
+  ]);
+
+  const hasAnyFilter =
+    selectedUserKey !== "ALL" ||
+    followUpStatusTab !== "ALL" ||
+    datePreset !== "ALL" ||
+    dateField !== "FOLLOW_UP_DATE";
+
+  function resetAllFilters() {
+    setSelectedUserKey("ALL");
+    setFollowUpStatusTab("ALL");
+    setDatePreset("ALL");
+    setDateField("FOLLOW_UP_DATE");
+    setCustomFromDate("");
+    setCustomToDate("");
+  }
 
   return (
     <main className="min-h-screen bg-slate-50 p-4 pb-24 text-slate-950">
@@ -226,6 +522,13 @@ export default function EnquiriesPage() {
             </Link>
 
             <Link
+              href="/enquiries/add?leadType=RENEWAL_FOLLOW_UP"
+              className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-black text-amber-900 hover:bg-amber-100 transition"
+            >
+              🔄 + Renewal Follow-up
+            </Link>
+
+            <Link
               href="/enquiries/add"
               className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-2.5 text-sm font-black text-white shadow-sm hover:from-teal-700 hover:to-cyan-700 transition"
             >
@@ -238,7 +541,7 @@ export default function EnquiriesPage() {
           <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <SummaryCard
               label="Total"
-              value={enquiries.length}
+              value={counts.total}
               icon="📥"
               active={summaryFilter === "ALL"}
               onClick={() => setSummaryFilter("ALL")}
@@ -255,7 +558,10 @@ export default function EnquiriesPage() {
               value={counts.followUp}
               icon="⏰"
               active={summaryFilter === "FOLLOW_UP"}
-              onClick={() => setSummaryFilter("FOLLOW_UP")}
+              onClick={() => {
+                setSummaryFilter("FOLLOW_UP");
+                setShowUserFollowUps(true);
+              }}
             />
             <SummaryCard
               label="Converted"
@@ -274,10 +580,297 @@ export default function EnquiriesPage() {
               setSearch(e.target.value);
               if (summaryFilter !== "ALL") setSummaryFilter("ALL");
             }}
-            placeholder="Search name, phone, business type..."
+            placeholder="Search customer, phone, business type, remark, or user..."
             className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 font-semibold outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
           />
         </div>
+
+        {!loading && !error && (
+          <section className="mb-5 rounded-2xl border border-orange-200 bg-white p-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-black text-slate-900">
+                    👥 User-wise Follow-up List
+                  </h2>
+                  <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-black text-orange-800">
+                    {filteredFollowUpCount} {filteredFollowUpCount === 1 ? "follow-up" : "follow-ups"} · {visibleUserBuckets.length} {visibleUserBuckets.length === 1 ? "user" : "users"}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs font-semibold text-slate-500">
+                  Follow-ups grouped by the agent or staff user who logged them.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowUserFollowUps((prev) => !prev)}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-black text-slate-700 hover:bg-slate-100"
+                >
+                  {showUserFollowUps ? "Hide List" : "Show List"}
+                </button>
+                <Link
+                  href="/follow-ups"
+                  className="rounded-lg border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-black text-orange-800 hover:bg-orange-100"
+                >
+                  Open Full Follow-ups →
+                </Link>
+              </div>
+            </div>
+
+            {showUserFollowUps && (
+              <div className="mt-3 space-y-3">
+                <div className="grid items-end gap-3 border-t border-slate-100 pt-3 sm:grid-cols-3">
+                  <div>
+                    <label
+                      htmlFor="enquiry-user-followup-filter"
+                      className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-500"
+                    >
+                      Filter by User / Staff
+                    </label>
+                    <select
+                      id="enquiry-user-followup-filter"
+                      value={selectedUserKey}
+                      onChange={(e) => setSelectedUserKey(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                    >
+                      <option value="ALL">
+                        All Users / Staff ({dateScopedFollowUps.length})
+                      </option>
+                      {allUserOptions.map((opt) => (
+                        <option key={opt.key} value={opt.key}>
+                          {formatUserFilterOptionLabel(opt)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="enquiry-followup-status-filter"
+                      className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-500"
+                    >
+                      Filter by Status
+                    </label>
+                    <select
+                      id="enquiry-followup-status-filter"
+                      value={followUpStatusTab}
+                      onChange={(e) =>
+                        setFollowUpStatusTab(e.target.value as FollowUpStatusTab)
+                      }
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                    >
+                      <option value="ALL">All Status</option>
+                      <option value="PENDING">Pending</option>
+                      <option value="COMPLETED">Completed</option>
+                      <option value="CLOSED">Closed / Lost</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="enquiry-followup-date-filter"
+                        className="block whitespace-nowrap text-[11px] font-black uppercase tracking-wider text-slate-500"
+                      >
+                        Date Filter
+                      </label>
+                      {hasAnyFilter && (
+                        <button
+                          type="button"
+                          onClick={resetAllFilters}
+                          className="whitespace-nowrap text-[11px] font-black text-orange-700 hover:underline"
+                        >
+                          Reset Filters
+                        </button>
+                      )}
+                    </div>
+                    <select
+                      id="enquiry-followup-date-filter"
+                      value={datePreset}
+                      onChange={(e) => {
+                        const nextPreset = e.target.value as FollowUpDatePreset;
+                        setDatePreset(nextPreset);
+                        if (nextPreset === "CUSTOM" && !customFromDate && !customToDate) {
+                          const todayKey = getIstDateKey(new Date());
+                          setCustomFromDate(todayKey);
+                          setCustomToDate(todayKey);
+                        }
+                      }}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                    >
+                      {FOLLOW_UP_DATE_PRESETS.map((preset) => (
+                        <option key={preset.value} value={preset.value}>
+                          {preset.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {datePreset !== "ALL" && (
+                  <div className="grid gap-3 rounded-xl border border-orange-100 bg-orange-50/50 p-3 sm:grid-cols-3">
+                    <div>
+                      <label
+                        htmlFor="enquiry-followup-date-field"
+                        className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600"
+                      >
+                        Check Date By
+                      </label>
+                      <select
+                        id="enquiry-followup-date-field"
+                        value={dateField}
+                        onChange={(e) =>
+                          setDateField(e.target.value as FollowUpDateField)
+                        }
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
+                      >
+                        <option value="FOLLOW_UP_DATE">
+                          Follow-up Date (Activity)
+                        </option>
+                        <option value="NEXT_FOLLOW_UP_DATE">
+                          Next Follow-up Date (Due)
+                        </option>
+                      </select>
+                    </div>
+
+                    {datePreset === "CUSTOM" ? (
+                      <>
+                        <div>
+                          <label
+                            htmlFor="enquiry-followup-from-date"
+                            className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600"
+                          >
+                            From Date
+                          </label>
+                          <input
+                            id="enquiry-followup-from-date"
+                            type="date"
+                            value={customFromDate}
+                            style={{ colorScheme: "light" }}
+                            onChange={(e) => setCustomFromDate(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="enquiry-followup-to-date"
+                            className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600"
+                          >
+                            To Date
+                          </label>
+                          <input
+                            id="enquiry-followup-to-date"
+                            type="date"
+                            value={customToDate}
+                            style={{ colorScheme: "light" }}
+                            onChange={(e) => setCustomToDate(e.target.value)}
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex items-end sm:col-span-2">
+                        <p className="rounded-xl border border-orange-200 bg-white px-3 py-2 text-xs font-bold text-slate-700">
+                          Showing{" "}
+                          <span className="font-black text-orange-700">
+                            {dateField === "NEXT_FOLLOW_UP_DATE"
+                              ? "Next Due"
+                              : "Logged Follow-ups"}
+                          </span>{" "}
+                          for{" "}
+                          <span className="font-black text-slate-900">
+                            {activeDateRange.from === activeDateRange.to
+                              ? formatIstDateKeyShort(activeDateRange.from)
+                              : `${formatIstDateKeyShort(
+                                  activeDateRange.from
+                                )} – ${formatIstDateKeyShort(activeDateRange.to)}`}
+                          </span>
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <FollowUpExportBar
+                  items={exportMatchedFollowUps}
+                  userOptions={allUserOptions}
+                  selectedUserKey={selectedUserKey}
+                  agentName={agentName}
+                  dateSummary={
+                    isDateFilterActive
+                      ? activeDateRange.from === activeDateRange.to
+                        ? formatIstDateKeyShort(activeDateRange.from)
+                        : `${formatIstDateKeyShort(
+                            activeDateRange.from
+                          )} - ${formatIstDateKeyShort(activeDateRange.to)}`
+                      : "All Dates"
+                  }
+                  statusLabel={
+                    followUpStatusTab === "ALL"
+                      ? "All Status"
+                      : followUpStatusTab === "PENDING"
+                        ? "Pending"
+                        : followUpStatusTab === "COMPLETED"
+                          ? "Completed"
+                          : "Closed / Lost"
+                  }
+                  baseFileName="agentsindia-followups"
+                />
+
+                <StaffPerformanceChart
+                  stats={staffPerformanceStats}
+                  selectedUserKey={selectedUserKey}
+                  dateLabel={
+                    isDateFilterActive
+                      ? activeDateRange.from === activeDateRange.to
+                        ? formatIstDateKeyShort(activeDateRange.from)
+                        : `${formatIstDateKeyShort(
+                            activeDateRange.from
+                          )} – ${formatIstDateKeyShort(activeDateRange.to)}`
+                      : "All Dates"
+                  }
+                  onSelectUser={setSelectedUserKey}
+                />
+
+                {visibleUserBuckets.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center text-xs font-bold text-slate-500">
+                    {selectedUserKey !== "ALL"
+                      ? `No follow-ups recorded${isDateFilterActive ? " in this date range" : " yet"} for ${
+                          allUserOptions.find((opt) => opt.key === selectedUserKey)?.name ||
+                          "selected staff"
+                        }.`
+                      : isDateFilterActive
+                      ? "No follow-ups found in the selected date range."
+                      : "No follow-ups match the selected user or filter."}{" "}
+                    Click{" "}
+                    <span className="font-black text-orange-700">📅 + Add Follow-up</span> on any enquiry below to record one.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {visibleUserBuckets.map((bucket) => (
+                      <UserFollowUpSection
+                        key={bucket.actor.key}
+                        bucket={bucket}
+                        expanded={
+                          selectedUserKey !== "ALL" ||
+                          Boolean(expandedUserKeys[bucket.actor.key])
+                        }
+                        onToggleExpand={() =>
+                          setExpandedUserKeys((prev) => ({
+                            ...prev,
+                            [bucket.actor.key]: !prev[bucket.actor.key],
+                          }))
+                        }
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        )}
 
         {error && (
           <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700">
@@ -296,17 +889,25 @@ export default function EnquiriesPage() {
             <div className="text-5xl">📥</div>
             <h2 className="mt-3 text-lg font-black">No Enquiries Found</h2>
             <p className="mt-1 text-sm font-semibold text-slate-500">
-              {summaryFilter !== "ALL"
+              {selectedUserKey !== "ALL"
+                ? `No leads entered or followed up by ${
+                    allUserOptions.find((opt) => opt.key === selectedUserKey)?.name ||
+                    "this staff member"
+                  } yet.`
+                : summaryFilter !== "ALL"
                 ? "No entries match this active status card filter."
                 : "Get started by adding a new enquiry lead."}
             </p>
-            {summaryFilter !== "ALL" ? (
+            {selectedUserKey !== "ALL" || summaryFilter !== "ALL" || isDateFilterActive ? (
               <button
                 type="button"
-                onClick={() => setSummaryFilter("ALL")}
+                onClick={() => {
+                  resetAllFilters();
+                  setSummaryFilter("ALL");
+                }}
                 className="mt-4 rounded-xl bg-slate-100 px-4 py-2 text-xs font-black text-slate-700 hover:bg-slate-200"
               >
-                Clear Card Filter
+                Show All Leads
               </button>
             ) : (
               <Link
@@ -321,8 +922,26 @@ export default function EnquiriesPage() {
 
         {!loading && filteredEnquiries.length > 0 && (
           <div className="space-y-3">
+            <div className="flex items-center justify-between px-1">
+              <h2 className="text-sm font-black uppercase tracking-wider text-slate-600">
+                Enquiries ({filteredEnquiries.length})
+              </h2>
+              {summaryFilter !== "ALL" && (
+                <button
+                  type="button"
+                  onClick={() => setSummaryFilter("ALL")}
+                  className="text-xs font-black text-teal-700 hover:underline"
+                >
+                  Show All Enquiries
+                </button>
+              )}
+            </div>
             {filteredEnquiries.map((enquiry) => (
-              <EnquiryCard key={enquiry.id} enquiry={enquiry} />
+              <EnquiryCard
+                key={enquiry.id}
+                enquiry={enquiry}
+                latestFollowUp={latestFollowUpByEnquiry.get(enquiry.id)}
+              />
             ))}
           </div>
         )}
@@ -331,7 +950,185 @@ export default function EnquiriesPage() {
   );
 }
 
-function EnquiryCard({ enquiry }: { enquiry: Enquiry }) {
+function UserFollowUpSection({
+  bucket,
+  expanded,
+  onToggleExpand,
+}: {
+  bucket: UserFollowUpBucket<FollowUpActorRecord>;
+  expanded: boolean;
+  onToggleExpand: () => void;
+}) {
+  const defaultLimit = 5;
+  const hasMore = bucket.items.length > defaultLimit;
+  const visibleItems = expanded ? bucket.items : bucket.items.slice(0, defaultLimit);
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-orange-100 text-xs font-black text-orange-800">
+            {bucket.actor.name.charAt(0).toUpperCase()}
+          </span>
+          <div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-sm font-black text-slate-900">
+                {bucket.actor.name}
+              </span>
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-700">
+                {bucket.actor.roleLabel}
+              </span>
+              {bucket.actor.staffCode && (
+                <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700">
+                  {bucket.actor.staffCode}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-black">
+          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">
+            Total: {bucket.items.length}
+          </span>
+          {bucket.pendingCount > 0 && (
+            <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-orange-800">
+              Pending: {bucket.pendingCount}
+            </span>
+          )}
+          {bucket.completedCount > 0 && (
+            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-800">
+              Done: {bucket.completedCount}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="divide-y divide-slate-200/80">
+        {visibleItems.map((item) => {
+          const customerName = item.customer?.name || "Customer";
+          const phone = item.customer?.phone || "";
+          const whatsapp = cleanPhoneNumber(phone);
+          const customerId = item.customer?.id || item.customerId || "";
+          const enquiryId = item.enquiryId || item.enquiry?.id || "";
+          const status = resolveSimpleFollowUpStatus(item);
+          const statusMeta = getSimpleFollowUpStatusMeta(status);
+
+          const addFollowUpHref = enquiryId
+            ? `/follow-ups/add?enquiryId=${encodeURIComponent(enquiryId)}` +
+              `&customerId=${encodeURIComponent(customerId)}` +
+              `&name=${encodeURIComponent(customerName)}` +
+              `&phone=${encodeURIComponent(phone)}` +
+              `&businessType=${encodeURIComponent(item.enquiry?.businessType || "")}`
+            : "";
+
+          return (
+            <div key={item.id} className="bg-white/80 p-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-black text-slate-900">
+                      {customerName}
+                    </span>
+                    {phone && (
+                      <span className="text-xs font-bold text-slate-600">
+                        📱 {phone}
+                      </span>
+                    )}
+                    {item.enquiry?.businessType && (
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-700">
+                        {item.enquiry.businessType}
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="mt-1.5 text-xs font-semibold text-slate-800">
+                    “{item.comment}”
+                  </p>
+
+                  <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-bold text-slate-500">
+                    <span>Follow-up: {formatIstDateTime(item.followUpDate)}</span>
+                    {item.nextFollowUpDate && (
+                      <span className="text-orange-700">
+                        Next: {formatIstDateTime(item.nextFollowUpDate)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <span
+                  className={`rounded-lg border px-2 py-1 text-[11px] font-black ${statusMeta.badgeClass}`}
+                >
+                  {statusMeta.label}
+                </span>
+              </div>
+
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {phone && (
+                  <a
+                    href={`tel:${phone}`}
+                    className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-black text-emerald-800 hover:bg-emerald-100"
+                  >
+                    📞 Call
+                  </a>
+                )}
+                {whatsapp && (
+                  <a
+                    href={`https://wa.me/${whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-black text-white hover:bg-emerald-700"
+                  >
+                    WhatsApp
+                  </a>
+                )}
+                {enquiryId && (
+                  <Link
+                    href={`/enquiries/${enquiryId}`}
+                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-black text-slate-800 hover:bg-slate-100"
+                  >
+                    👁 View Enquiry
+                  </Link>
+                )}
+                {addFollowUpHref &&
+                  !["CONVERTED", "LOST", "CANCELLED"].includes(status) && (
+                    <Link
+                      href={addFollowUpHref}
+                      className="rounded-lg bg-orange-600 px-2.5 py-1 text-[11px] font-black text-white hover:bg-orange-700"
+                    >
+                      📅 + Add Follow-up
+                    </Link>
+                  )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {hasMore && (
+        <div className="border-t border-slate-200 bg-white px-3.5 py-2 text-center">
+          <button
+            type="button"
+            onClick={onToggleExpand}
+            className="text-xs font-black text-orange-700 hover:underline"
+          >
+            {expanded
+              ? "Show fewer follow-ups"
+              : `Show all ${bucket.items.length} follow-ups for ${bucket.actor.name}`}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EnquiryCard({
+  enquiry,
+  latestFollowUp,
+}: {
+  enquiry: Enquiry;
+  latestFollowUp?: FollowUpActorRecord;
+}) {
   const customer = enquiry.customer;
   const customerId = customer?.id || "";
   const name = customer?.name || "Lead";
@@ -357,17 +1154,42 @@ function EnquiryCard({ enquiry }: { enquiry: Enquiry }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`rounded-full px-2.5 py-1 text-[11px] font-black ${
-                leadType === "SUB_AGENT" ? "bg-violet-100 text-violet-800" : "bg-teal-100 text-teal-800"
-              }`}
-            >
-              {leadType === "SUB_AGENT" ? "🤝 Sub Agent Lead" : "👤 Customer Lead"}
-            </span>
+            {(() => {
+              const badge = getEnquiryLeadTypeBadge(leadType);
+              return (
+                <span
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-black ${badge.badgeClass}`}
+                >
+                  {badge.label}
+                </span>
+              );
+            })()}
 
             {enquiry.businessType && (
               <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-black text-slate-700">
                 {enquiry.businessType}
+              </span>
+            )}
+
+            {(enquiry.assignedStaff?.name ||
+              enquiry.originStaff?.name ||
+              enquiry.assignedSupervisor?.name ||
+              enquiry.originSupervisor?.name) && (
+              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-black text-amber-800">
+                👤 Staff:{" "}
+                {enquiry.assignedStaff?.name ||
+                  enquiry.originStaff?.name ||
+                  enquiry.assignedSupervisor?.name ||
+                  enquiry.originSupervisor?.name}
+              </span>
+            )}
+
+            {(enquiry.assignedSubAgent?.name ||
+              enquiry.originSubAgent?.name) && (
+              <span className="rounded-full bg-violet-100 px-2.5 py-1 text-[11px] font-black text-violet-800">
+                🤝 Sub Agent:{" "}
+                {enquiry.assignedSubAgent?.name ||
+                  enquiry.originSubAgent?.name}
               </span>
             )}
           </div>
@@ -375,6 +1197,23 @@ function EnquiryCard({ enquiry }: { enquiry: Enquiry }) {
           <h2 className="mt-2 text-xl font-black">{name}</h2>
 
           {phone && <p className="mt-1 text-sm font-bold text-slate-600">📱 {phone}</p>}
+
+          {latestFollowUp && (
+            <p className="mt-1 text-xs font-bold text-slate-500">
+              Latest follow-up by{" "}
+              <span className="text-slate-800">
+                {latestFollowUp.createdByStaff?.name ||
+                  latestFollowUp.createdByName ||
+                  "User"}
+              </span>
+              {latestFollowUp.nextFollowUpDate && (
+                <span className="text-orange-700">
+                  {" "}
+                  · Next: {formatIstDateTime(latestFollowUp.nextFollowUpDate)}
+                </span>
+              )}
+            </p>
+          )}
         </div>
 
         <span className={`rounded-lg px-2.5 py-1.5 text-xs font-black ${getStatusStyle(enquiry.status)}`}>

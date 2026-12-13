@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { getSessionFromRequest, isStaffSession } from "@/lib/session";
 
 /* -------------------------------------------------------------------------- */
 /* CONSTANTS                                                                  */
@@ -186,6 +187,48 @@ const enquiryFollowUpSelect = {
   updatedAt: true,
 } as const;
 
+const enquiryStaffSelect = {
+  id: true,
+  name: true,
+  staffCode: true,
+  staffRole: true,
+} as const;
+
+const enquirySubAgentSelect = {
+  id: true,
+  name: true,
+  code: true,
+  phone: true,
+} as const;
+
+async function getActiveStaffFromRequest(
+  request: NextRequest,
+  userId: string
+) {
+  try {
+    const session = getSessionFromRequest(request);
+    if (
+      session &&
+      isStaffSession(session) &&
+      session.userId === userId &&
+      session.staffId
+    ) {
+      return await prisma.staff.findFirst({
+        where: {
+          id: session.staffId,
+          userId,
+          isActive: true,
+        },
+        select: enquiryStaffSelect,
+      });
+    }
+  } catch {
+    // Fallback cleanly to Agent/Admin session when staff session cannot be read
+  }
+
+  return null;
+}
+
 /* -------------------------------------------------------------------------- */
 /* GET ENQUIRIES / SINGLE ENQUIRY                                             */
 /* -------------------------------------------------------------------------- */
@@ -260,6 +303,36 @@ export async function GET(
                 customerSelect,
             },
 
+            originStaff: {
+              select:
+                enquiryStaffSelect,
+            },
+
+            assignedStaff: {
+              select:
+                enquiryStaffSelect,
+            },
+
+            originSupervisor: {
+              select:
+                enquiryStaffSelect,
+            },
+
+            assignedSupervisor: {
+              select:
+                enquiryStaffSelect,
+            },
+
+            originSubAgent: {
+              select:
+                enquirySubAgentSelect,
+            },
+
+            assignedSubAgent: {
+              select:
+                enquirySubAgentSelect,
+            },
+
             followUps: {
               select:
                 enquiryFollowUpSelect,
@@ -317,6 +390,36 @@ export async function GET(
           customer: {
             select:
               customerSelect,
+          },
+
+          originStaff: {
+            select:
+              enquiryStaffSelect,
+          },
+
+          assignedStaff: {
+            select:
+              enquiryStaffSelect,
+          },
+
+          originSupervisor: {
+            select:
+              enquiryStaffSelect,
+          },
+
+          assignedSupervisor: {
+            select:
+              enquiryStaffSelect,
+          },
+
+          originSubAgent: {
+            select:
+              enquirySubAgentSelect,
+          },
+
+          assignedSubAgent: {
+            select:
+              enquirySubAgentSelect,
           },
 
           /*
@@ -560,6 +663,55 @@ export async function POST(
         parsedEnquiryDate;
     }
 
+    const activeStaff =
+      await getActiveStaffFromRequest(
+        request,
+        userId
+      );
+
+    const isSupervisorStaff =
+      activeStaff?.staffRole ===
+      "SUPERVISOR";
+
+    const requestedSubAgentId =
+      cleanNullableText(
+        body.subAgentId
+      );
+
+    let validSubAgentId:
+      | string
+      | null = null;
+
+    if (requestedSubAgentId) {
+      const subAgentRecord =
+        await prisma.subAgent.findFirst({
+          where: {
+            id: requestedSubAgentId,
+            userId,
+            isActive: true,
+          },
+          select: {
+            id: true,
+          },
+        });
+
+      if (!subAgentRecord) {
+        return NextResponse.json(
+          {
+            success: false,
+            message:
+              "Selected Sub-Agent was not found or is inactive.",
+          },
+          {
+            status: 404,
+          }
+        );
+      }
+
+      validSubAgentId =
+        subAgentRecord.id;
+    }
+
     const enquiry =
       await prisma.enquiry.create({
         data: {
@@ -579,6 +731,36 @@ export async function POST(
 
           nextFollowUpDate,
 
+          originStaffId:
+            activeStaff &&
+            !isSupervisorStaff
+              ? activeStaff.id
+              : null,
+
+          assignedStaffId:
+            activeStaff &&
+            !isSupervisorStaff
+              ? activeStaff.id
+              : null,
+
+          originSupervisorId:
+            activeStaff &&
+            isSupervisorStaff
+              ? activeStaff.id
+              : null,
+
+          assignedSupervisorId:
+            activeStaff &&
+            isSupervisorStaff
+              ? activeStaff.id
+              : null,
+
+          originSubAgentId:
+            validSubAgentId,
+
+          assignedSubAgentId:
+            validSubAgentId,
+
           isActive:
             true,
         },
@@ -587,6 +769,36 @@ export async function POST(
           customer: {
             select:
               customerSelect,
+          },
+
+          originStaff: {
+            select:
+              enquiryStaffSelect,
+          },
+
+          assignedStaff: {
+            select:
+              enquiryStaffSelect,
+          },
+
+          originSupervisor: {
+            select:
+              enquiryStaffSelect,
+          },
+
+          assignedSupervisor: {
+            select:
+              enquiryStaffSelect,
+          },
+
+          originSubAgent: {
+            select:
+              enquirySubAgentSelect,
+          },
+
+          assignedSubAgent: {
+            select:
+              enquirySubAgentSelect,
           },
 
           followUps: {

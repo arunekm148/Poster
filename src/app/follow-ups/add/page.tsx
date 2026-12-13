@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -173,16 +174,15 @@ function getLoggedInUserId(): string {
 /* DATE                                                                       */
 /* -------------------------------------------------------------------------- */
 
-function nowForDateTimeInput(): string {
-  const now =
-    new Date();
-
+function formatDateTimeInput(
+  date: Date
+): string {
   const year =
-    now.getFullYear();
+    date.getFullYear();
 
   const month =
     String(
-      now.getMonth() +
+      date.getMonth() +
       1
     ).padStart(
       2,
@@ -191,7 +191,7 @@ function nowForDateTimeInput(): string {
 
   const day =
     String(
-      now.getDate()
+      date.getDate()
     ).padStart(
       2,
       "0"
@@ -199,7 +199,7 @@ function nowForDateTimeInput(): string {
 
   const hours =
     String(
-      now.getHours()
+      date.getHours()
     ).padStart(
       2,
       "0"
@@ -207,13 +207,149 @@ function nowForDateTimeInput(): string {
 
   const minutes =
     String(
-      now.getMinutes()
+      date.getMinutes()
     ).padStart(
       2,
       "0"
     );
 
   return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
+function nowForDateTimeInput(): string {
+  return formatDateTimeInput(
+    new Date()
+  );
+}
+
+type NextFollowUpPreset = {
+  label: string;
+  daysOffset?: number;
+  hours?: number;
+  minutes?: number;
+  addHours?: number;
+};
+
+const NEXT_FOLLOW_UP_PRESETS: NextFollowUpPreset[] =
+  [
+    {
+      label: "+2 Hours",
+      addHours: 2,
+    },
+    {
+      label: "Tomorrow 10 AM",
+      daysOffset: 1,
+      hours: 10,
+      minutes: 0,
+    },
+    {
+      label: "Tomorrow 4 PM",
+      daysOffset: 1,
+      hours: 16,
+      minutes: 0,
+    },
+    {
+      label: "+2 Days 10 AM",
+      daysOffset: 2,
+      hours: 10,
+      minutes: 0,
+    },
+    {
+      label: "+1 Week",
+      daysOffset: 7,
+      hours: 10,
+      minutes: 0,
+    },
+  ];
+
+function buildNextFollowUpValue(
+  baseValue: string,
+  preset: NextFollowUpPreset
+): string {
+  const parsedBase =
+    baseValue
+      ? new Date(
+          baseValue
+        )
+      : new Date();
+
+  const baseDate =
+    Number.isNaN(
+      parsedBase.getTime()
+    )
+      ? new Date()
+      : parsedBase;
+
+  const target =
+    new Date(
+      baseDate.getTime()
+    );
+
+  if (
+    typeof preset.addHours ===
+    "number"
+  ) {
+    target.setHours(
+      target.getHours() +
+      preset.addHours
+    );
+
+    return formatDateTimeInput(
+      target
+    );
+  }
+
+  target.setDate(
+    target.getDate() +
+    (preset.daysOffset || 0)
+  );
+
+  if (
+    typeof preset.hours ===
+    "number"
+  ) {
+    target.setHours(
+      preset.hours,
+      preset.minutes || 0,
+      0,
+      0
+    );
+  }
+
+  return formatDateTimeInput(
+    target
+  );
+}
+
+function openNativeDateTimePicker(
+  input:
+    | HTMLInputElement
+    | null
+) {
+  if (!input) {
+    return;
+  }
+
+  input.focus();
+
+  const pickerInput =
+    input as HTMLInputElement & {
+      showPicker?: () => void;
+    };
+
+  if (
+    typeof pickerInput.showPicker ===
+    "function"
+  ) {
+    try {
+      pickerInput.showPicker();
+      return;
+    } catch {
+      // Fallback to focus/click below when browser blocks programmatic showPicker
+    }
+  }
+
+  input.click();
 }
 
 function formatDateTime(
@@ -482,6 +618,16 @@ function AddFollowUpContent() {
   ] =
     useState(
       ""
+    );
+
+  const followUpInputRef =
+    useRef<HTMLInputElement | null>(
+      null
+    );
+
+  const nextFollowUpInputRef =
+    useRef<HTMLInputElement | null>(
+      null
     );
 
   const [
@@ -1300,51 +1446,179 @@ function AddFollowUpContent() {
 
               <div>
 
-                <label className="mb-2 block text-sm font-black text-slate-800">
-                  Follow-up Date & Time *
-                </label>
+                <div className="mb-2 flex items-center justify-between gap-2">
 
-                <input
-                  type="datetime-local"
-                  value={
-                    followUpDate
-                  }
-                  onChange={(
-                    event
-                  ) =>
-                    setFollowUpDate(
-                      event.target.value
-                    )
-                  }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-                />
+                  <label className="block text-sm font-black text-slate-800">
+                    Follow-up Date & Time *
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFollowUpDate(
+                        nowForDateTimeInput()
+                      )
+                    }
+                    className="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 transition hover:bg-slate-200"
+                  >
+                    Now
+                  </button>
+
+                </div>
+
+                <div className="flex items-stretch gap-2">
+
+                  <input
+                    ref={
+                      followUpInputRef
+                    }
+                    type="datetime-local"
+                    aria-label="Follow-up Date & Time"
+                    value={
+                      followUpDate
+                    }
+                    style={{
+                      colorScheme:
+                        "light",
+                    }}
+                    onChange={(
+                      event
+                    ) =>
+                      setFollowUpDate(
+                        event.target.value
+                      )
+                    }
+                    className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openNativeDateTimePicker(
+                        followUpInputRef.current
+                      )
+                    }
+                    className="shrink-0 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-xs font-black text-slate-700 transition hover:border-orange-400 hover:bg-orange-50 hover:text-orange-700"
+                    title="Open calendar & time picker"
+                  >
+                    📅 Pick
+                  </button>
+
+                </div>
+
+                <p className="mt-1.5 text-xs font-semibold text-slate-500">
+                  {followUpDate
+                    ? `Selected: ${formatDateTime(
+                        followUpDate
+                      )}`
+                    : "Select follow-up date and time"}
+                </p>
 
               </div>
 
               <div>
 
-                <label className="mb-2 block text-sm font-black text-slate-800">
-                  Next Follow-up Date & Time
-                </label>
+                <div className="mb-2 flex items-center justify-between gap-2">
 
-                <input
-                  type="datetime-local"
-                  value={
-                    nextFollowUpDate
-                  }
-                  min={
-                    followUpDate ||
-                    undefined
-                  }
-                  onChange={(
-                    event
-                  ) =>
-                    setNextFollowUpDate(
-                      event.target.value
+                  <label className="block text-sm font-black text-slate-800">
+                    Next Follow-up Date & Time
+                  </label>
+
+                  {nextFollowUpDate && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setNextFollowUpDate(
+                          ""
+                        )
+                      }
+                      className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+                    >
+                      Clear
+                    </button>
+                  )}
+
+                </div>
+
+                <div className="flex items-stretch gap-2">
+
+                  <input
+                    ref={
+                      nextFollowUpInputRef
+                    }
+                    type="datetime-local"
+                    aria-label="Next Follow-up Date & Time"
+                    value={
+                      nextFollowUpDate
+                    }
+                    min={
+                      followUpDate ||
+                      undefined
+                    }
+                    style={{
+                      colorScheme:
+                        "light",
+                    }}
+                    onChange={(
+                      event
+                    ) =>
+                      setNextFollowUpDate(
+                        event.target.value
+                      )
+                    }
+                    className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openNativeDateTimePicker(
+                        nextFollowUpInputRef.current
+                      )
+                    }
+                    className="shrink-0 rounded-xl border border-orange-300 bg-orange-50 px-3.5 py-3 text-xs font-black text-orange-700 transition hover:bg-orange-100"
+                    title="Open calendar & time picker"
+                  >
+                    📅 Pick
+                  </button>
+
+                </div>
+
+                <div className="mt-2 flex flex-wrap gap-1.5">
+
+                  {NEXT_FOLLOW_UP_PRESETS.map(
+                    (preset) => (
+                      <button
+                        key={
+                          preset.label
+                        }
+                        type="button"
+                        onClick={() =>
+                          setNextFollowUpDate(
+                            buildNextFollowUpValue(
+                              followUpDate,
+                              preset
+                            )
+                          )
+                        }
+                        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
+                      >
+                        {
+                          preset.label
+                        }
+                      </button>
                     )
-                  }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-                />
+                  )}
+
+                </div>
+
+                <p className="mt-1.5 text-xs font-semibold text-slate-500">
+                  {nextFollowUpDate
+                    ? `Next reminder: ${formatDateTime(
+                        nextFollowUpDate
+                      )}`
+                    : "Optional — click 📅 Pick or choose a quick time above"}
+                </p>
 
               </div>
 

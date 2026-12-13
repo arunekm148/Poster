@@ -9,6 +9,26 @@ import {
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import FollowUpExportBar from "@/components/FollowUpExportBar";
+import {
+  EnquiryLeadType,
+  FOLLOW_UP_DATE_PRESETS,
+  FollowUpDateField,
+  FollowUpDatePreset,
+  RegisteredStaffMember,
+  buildUserFilterOptions,
+  doesActorMatchFilterKey,
+  doesIstDateMatchRange,
+  formatIstDateKeyShort,
+  formatUserFilterOptionLabel,
+  getEnquiryLeadTypeBadge,
+  getFollowUpActorInfo,
+  getFollowUpTargetDateValue,
+  getIstDateKey,
+  groupFollowUpsByUser,
+  resolveEnquiryLeadType,
+  resolveFollowUpDateRange,
+} from "@/lib/followUpUsers";
 
 /* -------------------------------------------------------------------------- */
 /* TYPES                                                                      */
@@ -105,9 +125,7 @@ type Outcome =
   | "CASE_LOST"
   | "CANCELLED";
 
-type LeadType =
-  | "CUSTOMER"
-  | "SUB_AGENT";
+type LeadType = EnquiryLeadType;
 
 type EffectiveStatus =
   | "PENDING"
@@ -353,35 +371,11 @@ function cleanPhone(
 function getLeadType(
   item: FollowUp
 ): LeadType {
-  const source =
-    String(
-      item.customer?.sourceType ||
-      ""
-    ).toUpperCase();
-
-  if (
-    source ===
-    "SUB_AGENT"
-  ) {
-    return "SUB_AGENT";
-  }
-
-  const marker =
-    `${item.enquiry?.remarks || ""} ${item.enquiry?.requirement || ""}`
-      .toUpperCase();
-
-  if (
-    marker.includes(
-      "SUB_AGENT"
-    ) ||
-    marker.includes(
-      "SUB-AGENT"
-    )
-  ) {
-    return "SUB_AGENT";
-  }
-
-  return "CUSTOMER";
+  return resolveEnquiryLeadType(
+    item.enquiry?.remarks,
+    item.enquiry?.requirement,
+    item.customer?.sourceType
+  );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -795,6 +789,22 @@ export default function FollowUpsPage() {
     );
 
   const [
+    registeredStaff,
+    setRegisteredStaff,
+  ] =
+    useState<
+      RegisteredStaffMember[]
+    >(
+      []
+    );
+
+  const [
+    agentName,
+    setAgentName,
+  ] =
+    useState("");
+
+  const [
     loading,
     setLoading,
   ] =
@@ -819,6 +829,40 @@ export default function FollowUpsPage() {
     useState("");
 
   const [
+    selectedUserKey,
+    setSelectedUserKey,
+  ] =
+    useState("ALL");
+
+  const [
+    datePreset,
+    setDatePreset,
+  ] =
+    useState<FollowUpDatePreset>(
+      "ALL"
+    );
+
+  const [
+    dateField,
+    setDateField,
+  ] =
+    useState<FollowUpDateField>(
+      "FOLLOW_UP_DATE"
+    );
+
+  const [
+    customFromDate,
+    setCustomFromDate,
+  ] =
+    useState("");
+
+  const [
+    customToDate,
+    setCustomToDate,
+  ] =
+    useState("");
+
+  const [
     selectedFollowUp,
     setSelectedFollowUp,
   ] =
@@ -838,7 +882,7 @@ export default function FollowUpsPage() {
   /* LOAD                                                                     */
   /* ------------------------------------------------------------------------ */
 
-  const loadFollowUps =
+      const loadFollowUps =
     useCallback(
       async (
         id: string
@@ -847,23 +891,52 @@ export default function FollowUpsPage() {
           setLoading(true);
           setError("");
 
-          const response =
-            await fetch(
-              `/api/follow-ups?userId=${encodeURIComponent(
-                id
-              )}`,
-              {
-                cache:
-                  "no-store",
+          const [followUpsResult, staffResult] =
+            await Promise.allSettled([
+              fetch(
+                `/api/follow-ups?userId=${encodeURIComponent(
+                  id
+                )}`,
+                {
+                  cache:
+                    "no-store",
 
-                credentials:
-                  "include",
-              }
+                  credentials:
+                    "include",
+                }
+              ),
+              fetch(
+                `/api/staff?userId=${encodeURIComponent(
+                  id
+                )}`,
+                {
+                  cache:
+                    "no-store",
+
+                  credentials:
+                    "include",
+                }
+              ),
+            ]);
+
+          if (
+            followUpsResult.status !==
+            "fulfilled"
+          ) {
+            throw new Error(
+              "Unable to load follow-ups."
             );
+          }
+
+          const response =
+            followUpsResult.value;
 
           let data:
-            ApiResponse =
-            {};
+            ApiResponse & {
+              agent?: {
+                name?: string | null;
+              };
+            } = {};
 
           try {
             data =
@@ -883,6 +956,13 @@ export default function FollowUpsPage() {
             );
           }
 
+          setAgentName(
+            String(
+              data.agent?.name ||
+                ""
+            )
+          );
+
           setFollowUps(
             Array.isArray(
               data.followUps
@@ -890,6 +970,29 @@ export default function FollowUpsPage() {
               ? data.followUps
               : []
           );
+
+          if (
+            staffResult.status ===
+              "fulfilled" &&
+            staffResult.value.ok
+          ) {
+            const staffData: {
+              staff?: RegisteredStaffMember[];
+            } = await staffResult.value
+              .json()
+              .catch(() => ({}));
+            setRegisteredStaff(
+              Array.isArray(
+                staffData.staff
+              )
+                ? staffData.staff
+                : []
+            );
+          } else {
+            setRegisteredStaff(
+              []
+            );
+          }
         } catch (
           err
         ) {
@@ -1097,6 +1200,75 @@ export default function FollowUpsPage() {
   /* FILTER                                                                   */
   /* ------------------------------------------------------------------------ */
 
+  const activeDateRange =
+    useMemo(
+      () =>
+        resolveFollowUpDateRange(
+          datePreset,
+          customFromDate,
+          customToDate
+        ),
+      [
+        datePreset,
+        customFromDate,
+        customToDate,
+      ]
+    );
+
+  const isDateFilterActive =
+    datePreset !==
+      "ALL" &&
+    Boolean(
+      activeDateRange.from ||
+        activeDateRange.to
+    );
+
+  const dateScopedFollowUps =
+    useMemo(() => {
+      if (
+        !isDateFilterActive
+      ) {
+        return followUps;
+      }
+
+      return followUps.filter(
+        (item) =>
+          doesIstDateMatchRange(
+            getFollowUpTargetDateValue(
+              item,
+              dateField
+            ),
+            activeDateRange
+          )
+      );
+    }, [
+      followUps,
+      isDateFilterActive,
+      dateField,
+      activeDateRange,
+    ]);
+
+  const userOptions =
+    useMemo(
+      () => {
+        const buckets =
+          groupFollowUpsByUser(
+            dateScopedFollowUps,
+            agentName
+          );
+        return buildUserFilterOptions(
+          buckets,
+          registeredStaff,
+          agentName
+        );
+      },
+      [
+        dateScopedFollowUps,
+        registeredStaff,
+        agentName,
+      ]
+    );
+
   const filteredGroups =
     useMemo(
       () => {
@@ -1105,14 +1277,55 @@ export default function FollowUpsPage() {
             .trim()
             .toLowerCase();
 
-        if (!value) {
-          return groups;
-        }
-
         return groups.filter(
           (
             group
           ) => {
+            const itemsInRange =
+              isDateFilterActive
+                ? group.items.filter(
+                    (
+                      item
+                    ) =>
+                      doesIstDateMatchRange(
+                        getFollowUpTargetDateValue(
+                          item,
+                          dateField
+                        ),
+                        activeDateRange
+                      )
+                  )
+                : group.items;
+
+            if (
+              itemsInRange.length ===
+              0
+            ) {
+              return false;
+            }
+
+            if (
+              selectedUserKey !==
+                "ALL" &&
+              !itemsInRange.some(
+                (item) =>
+                  doesActorMatchFilterKey(
+                    getFollowUpActorInfo(
+                      item,
+                      agentName
+                    ),
+                    selectedUserKey,
+                    userOptions
+                  )
+              )
+            ) {
+              return false;
+            }
+
+            if (!value) {
+              return true;
+            }
+
             const item =
               group.latest;
 
@@ -1165,6 +1378,12 @@ export default function FollowUpsPage() {
       [
         groups,
         search,
+        selectedUserKey,
+        isDateFilterActive,
+        dateField,
+        activeDateRange,
+        agentName,
+        userOptions,
       ]
     );
 
@@ -1324,24 +1543,284 @@ export default function FollowUpsPage() {
           </div>
         )}
 
-        {/* SEARCH */}
+        {/* SEARCH, USER & DATE FILTER */}
 
-        <div className="mb-5 rounded-2xl border bg-white p-3 shadow-sm">
+        <div className="mb-5 space-y-3 rounded-2xl border bg-white p-3 shadow-sm">
 
-          <input
-            value={
-              search
-            }
-            onChange={(
-              event
-            ) =>
-              setSearch(
-                event.target.value
-              )
-            }
-            placeholder="Search customer, mobile, remark, staff or Agent..."
-            className="w-full rounded-xl border border-slate-200 px-4 py-3 font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
-          />
+          <div className="grid gap-3 md:grid-cols-[1fr_240px_210px]">
+
+            <input
+              value={
+                search
+              }
+              onChange={(
+                event
+              ) =>
+                setSearch(
+                  event.target.value
+                )
+              }
+              placeholder="Search customer, mobile, remark, staff or Agent..."
+              className="w-full rounded-xl border border-slate-200 px-4 py-3 font-semibold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+            />
+
+            <select
+              aria-label="Filter follow-ups by user or staff"
+              value={
+                selectedUserKey
+              }
+              onChange={(
+                event
+              ) =>
+                setSelectedUserKey(
+                  event.target.value
+                )
+              }
+              disabled={
+                loading
+              }
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 disabled:bg-slate-50"
+            >
+              <option value="ALL">
+                All Users / Staff ({dateScopedFollowUps.length})
+              </option>
+
+              {userOptions.map(
+                (
+                  opt
+                ) => (
+                  <option
+                    key={
+                      opt.key
+                    }
+                    value={
+                      opt.key
+                    }
+                  >
+                    {formatUserFilterOptionLabel(
+                      opt
+                    )}
+                  </option>
+                )
+              )}
+            </select>
+
+            <select
+              aria-label="Filter follow-ups by date"
+              value={
+                datePreset
+              }
+              onChange={(
+                event
+              ) => {
+                const nextPreset =
+                  event.target.value as FollowUpDatePreset;
+                setDatePreset(
+                  nextPreset
+                );
+                if (
+                  nextPreset ===
+                    "CUSTOM" &&
+                  !customFromDate &&
+                  !customToDate
+                ) {
+                  const todayKey =
+                    getIstDateKey(
+                      new Date()
+                    );
+                  setCustomFromDate(
+                    todayKey
+                  );
+                  setCustomToDate(
+                    todayKey
+                  );
+                }
+              }}
+              disabled={
+                loading
+              }
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 disabled:bg-slate-50"
+            >
+              {FOLLOW_UP_DATE_PRESETS.map(
+                (preset) => (
+                  <option
+                    key={
+                      preset.value
+                    }
+                    value={
+                      preset.value
+                    }
+                  >
+                    {preset.label}
+                  </option>
+                )
+              )}
+            </select>
+
+          </div>
+
+          {datePreset !==
+            "ALL" && (
+            <div className="grid gap-3 rounded-xl border border-orange-100 bg-orange-50/50 p-3 sm:grid-cols-3">
+
+              <div>
+                <label className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
+                  Check Date By
+                </label>
+                <select
+                  aria-label="Date field mode"
+                  value={
+                    dateField
+                  }
+                  onChange={(
+                    e
+                  ) =>
+                    setDateField(
+                      e.target.value as FollowUpDateField
+                    )
+                  }
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
+                >
+                  <option value="FOLLOW_UP_DATE">
+                    Follow-up Date (Activity)
+                  </option>
+                  <option value="NEXT_FOLLOW_UP_DATE">
+                    Next Follow-up Date (Due)
+                  </option>
+                </select>
+              </div>
+
+              {datePreset ===
+              "CUSTOM" ? (
+                <>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
+                      From Date
+                    </label>
+                    <input
+                      type="date"
+                      value={
+                        customFromDate
+                      }
+                      style={{
+                        colorScheme:
+                          "light",
+                      }}
+                      onChange={(
+                        e
+                      ) =>
+                        setCustomFromDate(
+                          e.target.value
+                        )
+                      }
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
+                      To Date
+                    </label>
+                    <input
+                      type="date"
+                      value={
+                        customToDate
+                      }
+                      style={{
+                        colorScheme:
+                          "light",
+                      }}
+                      onChange={(
+                        e
+                      ) =>
+                        setCustomToDate(
+                          e.target.value
+                        )
+                      }
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
+                    />
+                  </div>
+                </>
+              ) : (
+                <div className="flex items-end justify-between gap-2 sm:col-span-2">
+                  <p className="rounded-xl border border-orange-200 bg-white px-3 py-2 text-xs font-bold text-slate-700">
+                    Range:{" "}
+                    <span className="font-black text-slate-900">
+                      {activeDateRange.from ===
+                      activeDateRange.to
+                        ? formatIstDateKeyShort(
+                            activeDateRange.from
+                          )
+                        : `${formatIstDateKeyShort(
+                            activeDateRange.from
+                          )} – ${formatIstDateKeyShort(
+                            activeDateRange.to
+                          )}`}
+                    </span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedUserKey(
+                        "ALL"
+                      );
+                      setDatePreset(
+                        "ALL"
+                      );
+                      setDateField(
+                        "FOLLOW_UP_DATE"
+                      );
+                      setCustomFromDate(
+                        ""
+                      );
+                      setCustomToDate(
+                        ""
+                      );
+                    }}
+                    className="rounded-xl border border-orange-200 bg-white px-3 py-2 text-xs font-black text-orange-700 hover:bg-orange-100"
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              )}
+
+            </div>
+          )}
+
+          {!loading && (
+            <FollowUpExportBar
+              items={dateScopedFollowUps.filter((item) => {
+                const value = search.trim().toLowerCase();
+                if (!value) return true;
+                return [
+                  item.customer?.name,
+                  item.customer?.phone,
+                  item.customer?.customerId,
+                  item.enquiry?.businessType,
+                  item.comment,
+                  item.createdByName,
+                  item.createdByStaff?.name,
+                ]
+                  .filter(Boolean)
+                  .join(" ")
+                  .toLowerCase()
+                  .includes(value);
+              })}
+              userOptions={userOptions}
+              selectedUserKey={selectedUserKey}
+              agentName={agentName}
+              dateSummary={
+                isDateFilterActive
+                  ? activeDateRange.from === activeDateRange.to
+                    ? formatIstDateKeyShort(activeDateRange.from)
+                    : `${formatIstDateKeyShort(
+                        activeDateRange.from
+                      )} - ${formatIstDateKeyShort(activeDateRange.to)}`
+                  : "All Dates"
+              }
+              statusLabel="All Status"
+              baseFileName="agentsindia-followups-register"
+            />
+          )}
 
         </div>
 
@@ -1455,19 +1934,19 @@ export default function FollowUpsPage() {
                                 </span>
                               )}
 
-                              <span
-                                className={`rounded-lg px-2 py-1 text-xs font-black ${
-                                  leadType ===
-                                  "SUB_AGENT"
-                                    ? "bg-violet-100 text-violet-800"
-                                    : "bg-teal-100 text-teal-800"
-                                }`}
-                              >
-                                {leadType ===
-                                "SUB_AGENT"
-                                  ? "🤝 Sub Agent Lead"
-                                  : "👤 Customer Lead"}
-                              </span>
+                              {(() => {
+                                const badge =
+                                  getEnquiryLeadTypeBadge(
+                                    leadType
+                                  );
+                                return (
+                                  <span
+                                    className={`rounded-lg px-2 py-1 text-xs font-black ${badge.badgeClass}`}
+                                  >
+                                    {badge.label}
+                                  </span>
+                                );
+                              })()}
 
                             </div>
 

@@ -26,6 +26,22 @@ type PlatformSetting = {
   description?: string | null;
 };
 
+type AdminDashboardStats = {
+  totalAgents: number;
+  activeAgents: number;
+  totalStaffCount: number;
+  todayLogins: number;
+  monthLogins: number;
+  fyLogins: number;
+  totalLogins: number;
+  todayStaffLogins: number;
+  todayCentreAdminLogins: number;
+  todayMasterAdminLogins: number;
+  fullStaffLogins: number;
+  fullCentreAdminLogins: number;
+  fullMasterAdminLogins: number;
+};
+
 /* -------------------------------------------------------------------------- */
 /* CONSTANTS                                                                  */
 /* -------------------------------------------------------------------------- */
@@ -181,6 +197,34 @@ export default function MasterAdminPage() {
   ] =
     useState("");
 
+  const [
+    statsLoading,
+    setStatsLoading,
+  ] = useState(true);
+
+  const [
+    dashboardStats,
+    setDashboardStats,
+  ] = useState<AdminDashboardStats | null>(null);
+
+  async function loadDashboardStats() {
+    try {
+      setStatsLoading(true);
+      const response = await fetch("/api/admin/dashboard", {
+        method: "GET",
+        cache: "no-store",
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data?.success && data.stats) {
+        setDashboardStats(data.stats);
+      }
+    } catch (error) {
+      console.error("LOAD ADMIN DASHBOARD STATS ERROR:", error);
+    } finally {
+      setStatsLoading(false);
+    }
+  }
+
   /* ------------------------------------------------------------------------ */
   /* LOAD EXAM SETTING                                                        */
   /* ------------------------------------------------------------------------ */
@@ -327,6 +371,7 @@ export default function MasterAdminPage() {
       );
 
       void loadExamSetting();
+      void loadDashboardStats();
     } catch (error) {
       console.error(
         "MASTER ADMIN SESSION ERROR:",
@@ -656,6 +701,121 @@ export default function MasterAdminPage() {
         </div>
 
         {/* ------------------------------------------------------------------ */}
+        {/* USER DAILY LOG COUNTS                                              */}
+        {/* ------------------------------------------------------------------ */}
+
+        <div className="mt-7 rounded-3xl border border-teal-200 bg-white p-5 shadow-sm">
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+            <div>
+
+              <p className="text-xs font-black uppercase tracking-wider text-teal-700">
+                User Activity & Audit
+              </p>
+
+              <h2 className="mt-1 text-xl font-black text-slate-950">
+                📊 Daily User Log Details & Login Counts
+              </h2>
+
+              <p className="mt-1 text-sm font-semibold text-slate-500">
+                Live today (IST) and full all-time login counts for Staff and Centre Admins.
+              </p>
+
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+
+              <Link
+                href="/admin/login-logs?tab=CENTRES"
+                className="inline-flex shrink-0 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-black text-indigo-800 hover:bg-indigo-100"
+              >
+                🏢 Centre Data Entries →
+              </Link>
+
+              <Link
+                href="/admin/login-logs"
+                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-3 text-sm font-black text-white shadow-sm hover:from-teal-700 hover:to-cyan-700"
+              >
+                View Daily Log Details →
+              </Link>
+
+            </div>
+
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <p className="text-xs font-black uppercase text-slate-500">
+                Today Full Login Count
+              </p>
+              <p className="mt-1 text-2xl font-black text-slate-950">
+                {statsLoading ? "..." : dashboardStats?.todayLogins ?? 0}
+              </p>
+              <p className="mt-1 text-xs font-bold text-slate-500">
+                All-Time Full:{" "}
+                <span className="text-teal-700 font-black">
+                  {statsLoading ? "..." : dashboardStats?.totalLogins ?? 0}
+                </span>
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+              <p className="text-xs font-black uppercase text-emerald-700">
+                Centre Admin Logins (Today)
+              </p>
+              <p className="mt-1 text-2xl font-black text-emerald-700">
+                {statsLoading
+                  ? "..."
+                  : dashboardStats?.todayCentreAdminLogins ?? 0}
+              </p>
+              <p className="mt-1 text-xs font-bold text-slate-600">
+                All-Time Full:{" "}
+                <span className="font-black text-emerald-800">
+                  {statsLoading
+                    ? "..."
+                    : dashboardStats?.fullCentreAdminLogins ?? 0}
+                </span>
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4">
+              <p className="text-xs font-black uppercase text-sky-700">
+                Staff Logins (Today)
+              </p>
+              <p className="mt-1 text-2xl font-black text-sky-700">
+                {statsLoading ? "..." : dashboardStats?.todayStaffLogins ?? 0}
+              </p>
+              <p className="mt-1 text-xs font-bold text-slate-600">
+                All-Time Full:{" "}
+                <span className="font-black text-sky-800">
+                  {statsLoading ? "..." : dashboardStats?.fullStaffLogins ?? 0}
+                </span>
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-violet-200 bg-violet-50/60 p-4">
+              <p className="text-xs font-black uppercase text-violet-700">
+                Registered Accounts (Full)
+              </p>
+              <p className="mt-1 text-2xl font-black text-violet-700">
+                {statsLoading
+                  ? "..."
+                  : (dashboardStats?.totalAgents ?? 0) +
+                    (dashboardStats?.totalStaffCount ?? 0)}
+              </p>
+              <p className="mt-1 text-xs font-bold text-slate-600">
+                Centres: {dashboardStats?.totalAgents ?? 0} · Staff:{" "}
+                {dashboardStats?.totalStaffCount ?? 0}
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+        {/* ------------------------------------------------------------------ */}
         {/* FEATURE CONTROL                                                    */}
         {/* ------------------------------------------------------------------ */}
 
@@ -774,6 +934,14 @@ export default function MasterAdminPage() {
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+            <AdminCard
+              href="/admin/login-logs"
+              icon="📊"
+              title="Daily User Logs"
+              description="Staff login count, Centre Admin login count, full counts and daily login audit logs."
+              colorClass="bg-sky-100 text-sky-800"
+            />
 
             <AdminCard
               href="/admin/agents"

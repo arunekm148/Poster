@@ -9,6 +9,47 @@ useState,
 } from "react";
 import { useRouter } from "next/navigation";
 
+function DashboardClock() {
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    const updateClock = () => setNow(new Date());
+    updateClock();
+    const timer = window.setInterval(updateClock, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-white">
+      <span>
+        📅{" "}
+        {now
+          ? now.toLocaleDateString("en-IN", {
+              weekday: "long",
+              day: "2-digit",
+              month: "long",
+              year: "numeric",
+            })
+          : "Loading date..."}
+      </span>
+
+      <span className="hidden text-teal-300 sm:inline">•</span>
+
+      <span className="tabular-nums text-amber-300">
+        🕒{" "}
+        {now
+          ? now.toLocaleTimeString("en-IN", {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+              hour12: true,
+            })
+          : "--:--:--"}
+      </span>
+    </div>
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 /* TYPES */
 /* -------------------------------------------------------------------------- */
@@ -879,16 +920,8 @@ setExamModuleSettingLoaded,
 useState(false);
 
 /* ------------------------------------------------------------------------ */
-/* LIVE DATE / TIME + COMPACT REMINDER */
+/* COMPACT REMINDER */
 /* ------------------------------------------------------------------------ */
-
-const [
-currentDateTime,
-setCurrentDateTime,
-] =
-useState<Date | null>(
-null
-);
 
 const [
 quickNote,
@@ -2004,32 +2037,6 @@ loadExamModuleSetting,
 ]);
 
 /* ------------------------------------------------------------------------ */
-/* LIVE CLOCK */
-/* ------------------------------------------------------------------------ */
-
-useEffect(() => {
-const updateClock = () => {
-setCurrentDateTime(
-new Date()
-);
-};
-
-updateClock();
-
-const timer =
-window.setInterval(
-updateClock,
-1000
-);
-
-return () => {
-window.clearInterval(
-timer
-);
-};
-}, []);
-
-/* ------------------------------------------------------------------------ */
 /* COMPACT REMINDER STORAGE */
 /* ------------------------------------------------------------------------ */
 
@@ -2794,43 +2801,7 @@ user.role ||
 : "Agent Dashboard"}
 </p>
 
-<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-white">
-
-<span>
-📅{" "}
-{currentDateTime
-? currentDateTime.toLocaleDateString(
-"en-IN",
-{
-weekday: "long",
-day: "2-digit",
-month: "long",
-year: "numeric",
-}
-)
-: "Loading date..."}
-</span>
-
-<span className="hidden text-teal-300 sm:inline">
-•
-</span>
-
-<span className="tabular-nums text-amber-300">
-🕒{" "}
-{currentDateTime
-? currentDateTime.toLocaleTimeString(
-"en-IN",
-{
-hour: "2-digit",
-minute: "2-digit",
-second: "2-digit",
-hour12: true,
-}
-)
-: "--:--:--"}
-</span>
-
-</div>
+<DashboardClock />
 
 </div>
 

@@ -12,6 +12,11 @@ import {
   useParams,
   useRouter,
 } from "next/navigation";
+import {
+  EnquiryLeadType,
+  getEnquiryLeadTypeBadge,
+  resolveEnquiryLeadType,
+} from "@/lib/followUpUsers";
 
 /* -------------------------------------------------------------------------- */
 /* TYPES                                                                      */
@@ -40,9 +45,7 @@ type Enquiry = {
   customer?: Customer | null;
 };
 
-type LeadType =
-  | "CUSTOMER"
-  | "SUB_AGENT";
+type LeadType = EnquiryLeadType;
 
 /* -------------------------------------------------------------------------- */
 /* HELPERS                                                                    */
@@ -216,19 +219,10 @@ function getStatusStyle(
 function getLeadType(
   enquiry: Enquiry
 ): LeadType {
-  const marker =
-    `${enquiry.remarks || ""} ${enquiry.requirement || ""}`.toUpperCase();
-
-  return (
-    marker.includes(
-      "SUB_AGENT"
-    ) ||
-    marker.includes(
-      "SUB-AGENT"
-    )
-  )
-    ? "SUB_AGENT"
-    : "CUSTOMER";
+  return resolveEnquiryLeadType(
+    enquiry.remarks,
+    enquiry.requirement
+  );
 }
 
 function formatDate(
@@ -655,19 +649,19 @@ export default function EnquiryDetailsPage() {
 
                 <div className="flex flex-wrap gap-2">
 
-                  <span
-                    className={`rounded-full px-3 py-1.5 text-xs font-black ${
-                      leadType ===
-                      "SUB_AGENT"
-                        ? "bg-violet-100 text-violet-800"
-                        : "bg-teal-100 text-teal-800"
-                    }`}
-                  >
-                    {leadType ===
-                    "SUB_AGENT"
-                      ? "🤝 Sub Agent Lead"
-                      : "👤 Customer Lead"}
-                  </span>
+                  {(() => {
+                    const badge =
+                      getEnquiryLeadTypeBadge(
+                        leadType
+                      );
+                    return (
+                      <span
+                        className={`rounded-full px-3 py-1.5 text-xs font-black ${badge.badgeClass}`}
+                      >
+                        {badge.label}
+                      </span>
+                    );
+                  })()}
 
                   {enquiry.businessType && (
                     <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-black text-slate-700">

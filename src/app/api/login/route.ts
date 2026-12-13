@@ -17,6 +17,57 @@ function cleanPhone(value: unknown) {
     .trim();
 }
 
+function extractRequestMeta(request: Request) {
+  const forwardedFor = request.headers.get("x-forwarded-for") || "";
+  const realIp = request.headers.get("x-real-ip") || "";
+  const ipAddress =
+    forwardedFor.split(",")[0]?.trim() ||
+    realIp.trim() ||
+    null;
+
+  const rawUserAgent = request.headers.get("user-agent") || "";
+  const userAgent = rawUserAgent.trim().slice(0, 500) || null;
+
+  return { ipAddress, userAgent };
+}
+
+async function recordLoginHistory(input: {
+  userId: string | null;
+  staffId?: string | null;
+  accountType: "USER" | "STAFF";
+  loginCategory: "CENTRE_ADMIN" | "MASTER_ADMIN" | "STAFF";
+  role: string;
+  userName: string;
+  userPhone: string;
+  centreName?: string | null;
+  officeName?: string | null;
+  staffCode?: string | null;
+  request: Request;
+}) {
+  try {
+    const { ipAddress, userAgent } = extractRequestMeta(input.request);
+
+    await prisma.loginHistory.create({
+      data: {
+        userId: input.userId,
+        staffId: input.staffId || null,
+        accountType: input.accountType,
+        loginCategory: input.loginCategory,
+        role: input.role,
+        userName: input.userName,
+        userPhone: input.userPhone,
+        centreName: input.centreName || null,
+        officeName: input.officeName || null,
+        staffCode: input.staffCode || null,
+        ipAddress,
+        userAgent,
+      },
+    });
+  } catch (err) {
+    console.error("RECORD LOGIN HISTORY ERROR:", err);
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* LOGIN                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -153,6 +204,20 @@ export async function POST(request: Request) {
         phone: user.phone,
       });
 
+      await recordLoginHistory({
+        userId: user.id,
+        accountType: "USER",
+        loginCategory:
+          String(user.role || "").toUpperCase() === "ADMIN"
+            ? "MASTER_ADMIN"
+            : "CENTRE_ADMIN",
+        role: user.role,
+        userName: user.name,
+        userPhone: user.phone,
+        centreName: user.name,
+        request,
+      });
+
       /* -------------------------------------------------------------------- */
       /* USER RESPONSE                                                        */
       /* -------------------------------------------------------------------- */
@@ -255,6 +320,12 @@ export async function POST(request: Request) {
           select: {
             id: true,
             staffCode: true,
+            name: true,
+          },
+        },
+
+        office: {
+          select: {
             name: true,
           },
         },
@@ -373,6 +444,20 @@ export async function POST(request: Request) {
       name: staff.name,
 
       phone: staff.phone,
+    });
+
+    await recordLoginHistory({
+      userId: staff.userId,
+      staffId: staff.id,
+      accountType: "STAFF",
+      loginCategory: "STAFF",
+      role: staff.staffRole,
+      userName: staff.name,
+      userPhone: staff.phone,
+      centreName: staff.user.name,
+      officeName: staff.office?.name || null,
+      staffCode: staff.staffCode,
+      request,
     });
 
     /* ---------------------------------------------------------------------- */

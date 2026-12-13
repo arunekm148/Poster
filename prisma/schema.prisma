@@ -66,6 +66,7 @@ model User {
   subAgentChangesMade       SubAgentAssignmentHistory[] @relation("SubAgentAssignmentChangedByUser")
   enquiryAssignmentHistory  EnquiryAssignmentHistory[]
   enquiryChangesMade        EnquiryAssignmentHistory[]  @relation("EnquiryAssignmentChangedByUser")
+  loginHistories            LoginHistory[]
 
   @@index([supervisorId])
 }
@@ -818,6 +819,7 @@ model Staff {
 
   policiesOriginated       Policy[] @relation("PolicyOriginStaff")
   policiesOriginSupervisor Policy[] @relation("PolicyOriginSupervisor")
+  loginHistories           LoginHistory[]
 
   @@unique([userId, staffCode])
   @@index([userId])
@@ -1860,4 +1862,29 @@ model DailyActivity {
   @@index([userId, date])
   @@index([staffId, date])
   @@index([officeId, date])
+}
+
+model LoginHistory {
+  id            String   @id @default(cuid())
+  userId        String?
+  staffId       String?
+  accountType   String
+  loginCategory String
+  role          String
+  userName      String
+  userPhone     String
+  centreName    String?
+  officeName    String?
+  staffCode     String?
+  ipAddress     String?
+  userAgent     String?
+  loginAt       DateTime @default(now())
+
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  staff         Staff?   @relation(fields: [staffId], references: [id], onDelete: SetNull)
+
+  @@index([loginAt])
+  @@index([loginCategory, loginAt])
+  @@index([userId, loginAt])
+  @@index([staffId, loginAt])
 }

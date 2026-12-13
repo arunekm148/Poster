@@ -1,51 +1,22 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import {
+  getIstDateKey,
+  getIstDayBounds,
+  getIstFinancialYearStart,
+  getIstMonthStart,
+} from "@/lib/ist-date";
 
 function startOfToday() {
-  const now = new Date();
-
-  return new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
-    0,
-    0,
-    0,
-    0
-  );
+  return getIstDayBounds(getIstDateKey()).start;
 }
 
 function startOfMonth() {
-  const now = new Date();
-
-  return new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    1,
-    0,
-    0,
-    0,
-    0
-  );
+  return getIstMonthStart();
 }
 
 function startOfFinancialYear() {
-  const now = new Date();
-
-  const year =
-    now.getMonth() >= 3
-      ? now.getFullYear()
-      : now.getFullYear() - 1;
-
-  return new Date(
-    year,
-    3,
-    1,
-    0,
-    0,
-    0,
-    0
-  );
+  return getIstFinancialYearStart();
 }
 
 export async function GET() {
@@ -177,26 +148,71 @@ export async function GET() {
     |--------------------------------------------------------------------------
     | VISITOR + LOGIN ANALYTICS
     |--------------------------------------------------------------------------
-    |
-    | We have NOT created visitor/login history tables yet.
-    |
-    | Therefore temporarily return 0.
-    |
-    | Later we will create:
-    |
-    | PageVisit
-    | LoginHistory
-    |
-    |--------------------------------------------------------------------------
     */
 
     const todayVisitors = 0;
     const monthVisitors = 0;
     const fyVisitors = 0;
 
-    const todayLogins = 0;
-    const monthLogins = 0;
-    const fyLogins = 0;
+    let todayLogins = 0;
+    let monthLogins = 0;
+    let fyLogins = 0;
+    let totalLogins = 0;
+    let todayStaffLogins = 0;
+    let todayCentreAdminLogins = 0;
+    let todayMasterAdminLogins = 0;
+    let fullStaffLogins = 0;
+    let fullCentreAdminLogins = 0;
+    let fullMasterAdminLogins = 0;
+    let totalStaffCount = 0;
+
+    try {
+      const [
+        todayAll,
+        monthAll,
+        fyAll,
+        allTimeAll,
+        todayStaff,
+        todayCentre,
+        todayMaster,
+        allStaff,
+        allCentre,
+        allMaster,
+        registeredStaff,
+      ] = await Promise.all([
+        prisma.loginHistory.count({ where: { loginAt: { gte: today } } }),
+        prisma.loginHistory.count({ where: { loginAt: { gte: month } } }),
+        prisma.loginHistory.count({ where: { loginAt: { gte: financialYear } } }),
+        prisma.loginHistory.count(),
+        prisma.loginHistory.count({
+          where: { loginAt: { gte: today }, loginCategory: "STAFF" },
+        }),
+        prisma.loginHistory.count({
+          where: { loginAt: { gte: today }, loginCategory: "CENTRE_ADMIN" },
+        }),
+        prisma.loginHistory.count({
+          where: { loginAt: { gte: today }, loginCategory: "MASTER_ADMIN" },
+        }),
+        prisma.loginHistory.count({ where: { loginCategory: "STAFF" } }),
+        prisma.loginHistory.count({ where: { loginCategory: "CENTRE_ADMIN" } }),
+        prisma.loginHistory.count({ where: { loginCategory: "MASTER_ADMIN" } }),
+        prisma.staff.count(),
+      ]);
+
+      todayLogins = todayAll;
+      monthLogins = monthAll;
+      fyLogins = fyAll;
+      totalLogins = allTimeAll;
+      todayStaffLogins = todayStaff;
+      todayCentreAdminLogins = todayCentre;
+      todayMasterAdminLogins = todayMaster;
+      fullStaffLogins = allStaff;
+      fullCentreAdminLogins = allCentre;
+      fullMasterAdminLogins = allMaster;
+      totalStaffCount = registeredStaff;
+    } catch (loginMetricError) {
+      console.error("LOGIN ANALYTICS QUERY WARNING:", loginMetricError);
+    }
 
     /*
     |--------------------------------------------------------------------------
@@ -211,6 +227,7 @@ export async function GET() {
         stats: {
           totalAgents,
           activeAgents,
+          totalStaffCount,
 
           totalPosters,
           totalVideos,
@@ -228,6 +245,15 @@ export async function GET() {
           todayLogins,
           monthLogins,
           fyLogins,
+          totalLogins,
+
+          todayStaffLogins,
+          todayCentreAdminLogins,
+          todayMasterAdminLogins,
+
+          fullStaffLogins,
+          fullCentreAdminLogins,
+          fullMasterAdminLogins,
 
           todayRegistrations,
           monthRegistrations,

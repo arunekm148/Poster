@@ -12,20 +12,31 @@ if (!connectionString) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* PRISMA POSTGRES ADAPTER                                                    */
+/* PRISMA SINGLETON & BOUNDED POSTGRES POOL                                   */
 /* -------------------------------------------------------------------------- */
 
-const adapter = new PrismaPg({
-  connectionString,
-});
+const globalForPrisma = globalThis as unknown as {
+  __agentsIndiaPrisma?: PrismaClient;
+};
 
-/* -------------------------------------------------------------------------- */
-/* PRISMA CLIENT                                                              */
-/* -------------------------------------------------------------------------- */
+function createPrismaClient() {
+  const adapter = new PrismaPg({
+    connectionString,
+    max: 5,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000,
+  });
 
-const prisma = new PrismaClient({
-  adapter,
-});
+  return new PrismaClient({
+    adapter,
+  });
+}
+
+const prisma = globalForPrisma.__agentsIndiaPrisma ?? createPrismaClient();
+
+if (!globalForPrisma.__agentsIndiaPrisma) {
+  globalForPrisma.__agentsIndiaPrisma = prisma;
+}
 
 /* -------------------------------------------------------------------------- */
 /* EXPORT                                                                     */

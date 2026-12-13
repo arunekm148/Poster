@@ -14,6 +14,10 @@ import {
 useRouter,
 useSearchParams,
 } from "next/navigation";
+import SubAgentSourcePicker, {
+RenewalSourceMode,
+SubAgentOptionItem,
+} from "@/components/SubAgentSourcePicker";
 
 /* -------------------------------------------------------------------------- */
 /* TYPES */
@@ -619,6 +623,38 @@ useState<RenewalFilter>(
 "ALL"
 );
 
+const [
+sourceMode,
+setSourceMode,
+] =
+useState<RenewalSourceMode>(
+selectedSubAgentId
+? "SUB_AGENT"
+: "ALL"
+);
+
+const [
+filterSubAgentId,
+setFilterSubAgentId,
+] =
+useState(
+selectedSubAgentId
+);
+
+const [
+subAgents,
+setSubAgents,
+] =
+useState<
+SubAgentOptionItem[]
+>([]);
+
+const [
+loadingSubAgents,
+setLoadingSubAgents,
+] =
+useState(false);
+
 /* ------------------------------------------------------------------------ */
 /* FOLLOW-UP MODAL */
 /* ------------------------------------------------------------------------ */
@@ -752,6 +788,9 @@ id
 loadRenewalFollowUps(
 id
 ),
+loadSubAgentsList(
+id
+),
 ]);
 } catch (
 err
@@ -768,6 +807,35 @@ err instanceof Error
 );
 } finally {
 setLoading(false);
+}
+}
+
+async function loadSubAgentsList(
+activeUserId: string
+) {
+try {
+setLoadingSubAgents(true);
+const response = await fetch(
+`/api/sub-agents?userId=${encodeURIComponent(
+activeUserId
+)}&activeOnly=true`,
+{
+cache: "no-store",
+credentials: "include",
+}
+);
+const data: {
+subAgents?: SubAgentOptionItem[];
+} = await response.json().catch(() => ({}));
+setSubAgents(
+Array.isArray(data.subAgents)
+? data.subAgents
+: []
+);
+} catch {
+setSubAgents([]);
+} finally {
+setLoadingSubAgents(false);
 }
 }
 
@@ -1044,10 +1112,32 @@ selectedCustomerId
 )
 
 .filter(
-(policy) =>
-!selectedSubAgentId ||
+(policy) => {
+if (selectedSubAgentId) {
+return (
 policy.subAgentId ===
 selectedSubAgentId
+);
+}
+
+if (sourceMode === "DIRECT") {
+return !policy.subAgentId;
+}
+
+if (sourceMode === "SUB_AGENT") {
+if (filterSubAgentId) {
+return (
+policy.subAgentId ===
+filterSubAgentId
+);
+}
+return Boolean(
+policy.subAgentId
+);
+}
+
+return true;
+}
 )
 
 .map(
@@ -1104,6 +1194,8 @@ b.days ??
 policies,
 selectedCustomerId,
 selectedSubAgentId,
+sourceMode,
+filterSubAgentId,
 ]);
 
 /* ------------------------------------------------------------------------ */
@@ -1773,21 +1865,36 @@ Renewal Management
 
 </div>
 
+<div className="flex flex-wrap gap-2">
+
+<Link
+href={
+filterSubAgentId || selectedSubAgentId
+? `/enquiries/add?leadType=RENEWAL_FOLLOW_UP&subAgentId=${encodeURIComponent(
+filterSubAgentId || selectedSubAgentId
+)}`
+: "/enquiries/add?leadType=RENEWAL_FOLLOW_UP"
+}
+className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-black text-amber-900 hover:bg-amber-100 transition"
+>
+🔄 + Non-Entered Renewal
+</Link>
+
 <Link
 href={
 selectedCustomerId
 ? `/policies/add?customerId=${encodeURIComponent(
 selectedCustomerId
 )}${
-selectedSubAgentId
+filterSubAgentId || selectedSubAgentId
 ? `&subAgentId=${encodeURIComponent(
-selectedSubAgentId
+filterSubAgentId || selectedSubAgentId
 )}`
 : ""
 }`
-: selectedSubAgentId
+: filterSubAgentId || selectedSubAgentId
 ? `/policies/add?subAgentId=${encodeURIComponent(
-selectedSubAgentId
+filterSubAgentId || selectedSubAgentId
 )}`
 : "/policies/add"
 }
@@ -1795,6 +1902,8 @@ className="rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2.5 tex
 >
 + Add Policy
 </Link>
+
+</div>
 
 </div>
 
@@ -1985,9 +2094,9 @@ Record
 </div>
 )}
 
-{/* SEARCH */}
+{/* SEARCH & SUB-AGENT / DIRECT SOURCE */}
 
-<div className="mb-4 rounded-xl bg-white p-3 shadow-sm">
+<div className="mb-4 space-y-3 rounded-xl bg-white p-3.5 shadow-sm">
 
 <input
 type="text"
@@ -2004,6 +2113,29 @@ event.target.value
 placeholder="Search policy, customer, company, product or follow-up..."
 className="w-full rounded-lg border border-gray-300 bg-white p-3 font-semibold text-gray-950 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
 />
+
+{!selectedSubAgentId && (
+<div className="border-t border-gray-100 pt-3">
+<SubAgentSourcePicker
+userId={userId || getLoggedInUserId()}
+sourceMode={sourceMode}
+allowAllOption={true}
+selectedSubAgentId={filterSubAgentId}
+subAgents={subAgents}
+loadingSubAgents={loadingSubAgents}
+onSourceModeChange={setSourceMode}
+onSubAgentSelect={(id) => setFilterSubAgentId(id)}
+onSubAgentCreated={(created) =>
+setSubAgents((prev) =>
+prev.some((item) => item.id === created.id)
+? prev
+: [created, ...prev]
+)
+}
+label="Filter / Pick Source (Direct or Sub Agent in Database)"
+/>
+</div>
+)}
 
 </div>
 

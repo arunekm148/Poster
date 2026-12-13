@@ -199,3 +199,10 @@ textarea {
 html {
   -webkit-text-size-adjust: 100%;
 }
+
+/* Keep native date/time picker indicators dark and visible on light inputs */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  color-scheme: light;
+}
