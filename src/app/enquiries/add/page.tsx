@@ -13,6 +13,7 @@ import {
   useSearchParams,
 } from "next/navigation";
 import { EnquiryLeadType } from "@/lib/followUpUsers";
+import DateTimePickerField from "@/components/DateTimePickerField";
 import SubAgentSourcePicker, {
   RenewalSourceMode,
   SubAgentOptionItem,
@@ -159,7 +160,6 @@ function AddEnquiryContent() {
   const [selectedSubAgentId, setSelectedSubAgentId] = useState(
     searchParams.get("subAgentId") || ""
   );
-  const renewalDateInputRef = useRef<HTMLInputElement | null>(null);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -648,53 +648,24 @@ function AddEnquiryContent() {
                   />
 
                   <div>
-                    <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <label
-                        htmlFor="renewal-followup-datetime"
-                        className="block text-xs font-black text-slate-800"
-                      >
-                        Next Renewal Follow-up Date & Time (Optional)
-                      </label>
-                      {renewalFollowUpDate && (
-                        <button
-                          type="button"
-                          onClick={() => setRenewalFollowUpDate("")}
-                          className="text-xs font-bold text-rose-700 hover:underline"
-                        >
-                          Clear
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="flex items-stretch gap-2">
-                      <input
-                        id="renewal-followup-datetime"
-                        ref={renewalDateInputRef}
-                        type="datetime-local"
-                        value={renewalFollowUpDate}
-                        style={{ colorScheme: "light" }}
-                        onChange={(e) => setRenewalFollowUpDate(e.target.value)}
-                        className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const el = renewalDateInputRef.current as
-                            | (HTMLInputElement & { showPicker?: () => void })
-                            | null;
-                          if (!el) return;
-                          el.focus();
-                          try {
-                            el.showPicker?.();
-                          } catch {
-                            el.click();
-                          }
-                        }}
-                        className="shrink-0 rounded-xl border border-orange-300 bg-white px-3 py-2 text-xs font-black text-orange-700 hover:bg-orange-100"
-                      >
-                        📅 Pick
-                      </button>
-                    </div>
+                    <DateTimePickerField
+                      id="renewal-followup-datetime"
+                      label="Next Renewal Follow-up Date & Time (Optional)"
+                      value={renewalFollowUpDate}
+                      onChange={setRenewalFollowUpDate}
+                      accent="orange"
+                      headerRight={
+                        renewalFollowUpDate ? (
+                          <button
+                            type="button"
+                            onClick={() => setRenewalFollowUpDate("")}
+                            className="text-xs font-bold text-rose-700 hover:underline"
+                          >
+                            Clear
+                          </button>
+                        ) : null
+                      }
+                    />
 
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {RENEWAL_FOLLOW_UP_QUICK_DATES.map((opt) => (

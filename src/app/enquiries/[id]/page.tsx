@@ -329,6 +329,22 @@ export default function EnquiryDetailsPage() {
       ""
     );
 
+  const [
+    confirmDelete,
+    setConfirmDelete,
+  ] =
+    useState(
+      false
+    );
+
+  const [
+    deleting,
+    setDeleting,
+  ] =
+    useState(
+      false
+    );
+
   useEffect(() => {
     if (
       !enquiryId
@@ -348,6 +364,67 @@ export default function EnquiryDetailsPage() {
   }, [
     enquiryId,
   ]);
+
+  async function handleDeleteEnquiry() {
+    if (deleting || !enquiry?.id) {
+      return;
+    }
+
+    const activeUserId =
+      getLoggedInUserId();
+
+    if (!activeUserId) {
+      setError(
+        "Agent login information not found. Please login again."
+      );
+      return;
+    }
+
+    try {
+      setDeleting(true);
+      setError("");
+
+      const response =
+        await fetch(
+          `/api/enquiries?id=${encodeURIComponent(
+            enquiry.id
+          )}&userId=${encodeURIComponent(
+            activeUserId
+          )}`,
+          {
+            method: "DELETE",
+            credentials: "include",
+          }
+        );
+
+      const data: {
+        success?: boolean;
+        message?: string;
+      } = await response
+        .json()
+        .catch(() => ({}));
+
+      if (
+        !response.ok ||
+        data.success === false
+      ) {
+        throw new Error(
+          data.message ||
+            "Unable to delete enquiry."
+        );
+      }
+
+      router.push("/enquiries");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to delete enquiry."
+      );
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   async function loadEnquiry() {
     try {
@@ -807,6 +884,54 @@ export default function EnquiryDetailsPage() {
                           🤝 Create Sub Agent
                         </Link>
                       )}
+
+                    {!confirmDelete ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmDelete(
+                            true
+                          )
+                        }
+                        className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-black text-rose-700 hover:bg-rose-100 transition"
+                      >
+                        🗑️ Delete Enquiry
+                      </button>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2">
+                        <span className="text-xs font-black text-rose-900">
+                          Confirm delete?
+                        </span>
+                        <button
+                          type="button"
+                          disabled={
+                            deleting
+                          }
+                          onClick={() =>
+                            void handleDeleteEnquiry()
+                          }
+                          className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-black text-white hover:bg-red-700 disabled:opacity-50"
+                        >
+                          {deleting
+                            ? "Deleting..."
+                            : "Yes, Delete"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={
+                            deleting
+                          }
+                          onClick={() =>
+                            setConfirmDelete(
+                              false
+                            )
+                          }
+                          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
 
                   </div>
 

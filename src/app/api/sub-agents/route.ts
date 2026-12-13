@@ -5,6 +5,7 @@ import {
 
 import prisma from "@/lib/prisma";
 import { getSessionFromRequest } from "@/lib/session";
+import { ensureStaffCanViewAllSubAgentsColumn } from "@/lib/staffPermissions";
 
 /* -------------------------------------------------------------------------- */
 /* HELPERS                                                                    */
@@ -912,9 +913,26 @@ export async function GET(
         .get("assignedStaffId")
         ?.trim() || "";
 
+    let staffCanViewAllSubAgents = false;
+    if (sessionStaffId && userId) {
+      await ensureStaffCanViewAllSubAgentsColumn();
+      const staffPerm = await prisma.staff.findFirst({
+        where: {
+          id: sessionStaffId,
+          userId,
+          isActive: true,
+        },
+        select: {
+          canViewAllSubAgents: true,
+        },
+      });
+      staffCanViewAllSubAgents = Boolean(staffPerm?.canViewAllSubAgents);
+    }
+
     const assignedStaffId =
-      sessionStaffId ||
-      requestedAssignedStaffId;
+      sessionStaffId && !staffCanViewAllSubAgents
+        ? sessionStaffId
+        : requestedAssignedStaffId;
 
     const agentDirectOnly =
       searchParams.get(
@@ -963,7 +981,7 @@ export async function GET(
             id: subAgentId,
             userId,
 
-            ...(sessionStaffId
+            ...(sessionStaffId && !staffCanViewAllSubAgents
               ? {
                   assignedStaffId:
                     sessionStaffId,

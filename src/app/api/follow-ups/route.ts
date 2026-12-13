@@ -148,6 +148,26 @@ async function getActor(
   };
 }
 
+function staffFollowUpScope(staffId: string) {
+  return {
+    OR: [
+      { createdByStaffId: staffId },
+      {
+        enquiry: {
+          is: {
+            OR: [
+              { originStaffId: staffId },
+              { assignedStaffId: staffId },
+              { originSupervisorId: staffId },
+              { assignedSupervisorId: staffId },
+            ],
+          },
+        },
+      },
+    ],
+  };
+}
+
 /* -------------------------------------------------------------------------- */
 /* GET                                                                        */
 /* -------------------------------------------------------------------------- */
@@ -278,10 +298,17 @@ export async function GET(
           )
         : undefined;
 
+    const actor = await getActor(request, userId);
+    const isStaffViewer = actor.type === "STAFF" && Boolean(actor.staffId);
+
     const followUps =
       await prisma.followUp.findMany({
         where: {
           userId,
+
+          ...(isStaffViewer && actor.staffId
+            ? staffFollowUpScope(actor.staffId)
+            : {}),
 
           ...(customerId
             ? {
@@ -438,6 +465,12 @@ export async function GET(
 
           name:
             user.name,
+        },
+
+        viewer: {
+          isStaff: isStaffViewer,
+          staffId: actor.staffId,
+          staffName: isStaffViewer ? actor.name : null,
         },
 
         followUps,
@@ -733,6 +766,18 @@ export async function POST(
         async (
           tx
         ) => {
+          await tx.followUp.updateMany({
+            where: {
+              enquiryId,
+              userId,
+              status: "PENDING",
+            },
+            data: {
+              status: "COMPLETED",
+              completedAt: new Date(),
+            },
+          });
+
           const created =
             await tx.followUp.create({
               data: {
@@ -855,7 +900,7 @@ export async function PUT(
         ""
       ).trim();
 
-    const comment =
+    const rawComment =
       String(
         body.comment ||
         ""
@@ -880,6 +925,18 @@ export async function PUT(
         body.cancellationReason ||
         ""
       ).trim();
+
+    const comment =
+      rawComment ||
+      (requestedOutcome === "CASE_LOST" && lostReason
+        ? `Case lost: ${lostReason}`
+        : requestedOutcome === "CANCELLED" && cancellationReason
+          ? `Cancelled: ${cancellationReason}`
+          : requestedOutcome === "READY_FOR_POLICY"
+            ? "Marked Ready for Policy"
+            : requestedOutcome === "BUSINESS_CLOSED"
+              ? "Business closed / Converted"
+              : "");
 
     if (!id) {
       return NextResponse.json(
@@ -913,22 +970,6 @@ export async function PUT(
       );
     }
 
-    if (!comment) {
-      return NextResponse.json(
-        {
-          success:
-            false,
-
-          message:
-            "Please enter new follow-up remarks.",
-        },
-        {
-          status:
-            400,
-        }
-      );
-    }
-
     const allowedOutcomes = [
       "CONTINUE",
       "READY_FOR_POLICY",
@@ -949,6 +990,25 @@ export async function PUT(
 
           message:
             "Invalid follow-up result.",
+        },
+        {
+          status:
+            400,
+        }
+      );
+    }
+
+    if (
+      requestedOutcome === "CONTINUE" &&
+      !comment
+    ) {
+      return NextResponse.json(
+        {
+          success:
+            false,
+
+          message:
+            "Please enter follow-up remarks or select call status.",
         },
         {
           status:
@@ -1052,25 +1112,11 @@ export async function PUT(
       }
     }
 
-    if (
-      requestedOutcome ===
-        "CONTINUE" &&
-      !nextFollowUpDate
-    ) {
-      return NextResponse.json(
-        {
-          success:
-            false,
-
-          message:
-            "Please select the next follow-up date.",
-        },
-        {
-          status:
-            400,
-        }
+    const actor =
+      await getActor(
+        request,
+        userId
       );
-    }
 
     const existing =
       await prisma.followUp.findFirst({
@@ -1078,6 +1124,10 @@ export async function PUT(
           id,
 
           userId,
+
+          ...(actor.type === "STAFF" && actor.staffId
+            ? staffFollowUpScope(actor.staffId)
+            : {}),
         },
 
         select: {
@@ -1107,12 +1157,6 @@ export async function PUT(
       );
     }
 
-    const actor =
-      await getActor(
-        request,
-        userId
-      );
-
     const now =
       new Date();
 
@@ -1136,20 +1180,34 @@ export async function PUT(
              * We NEVER overwrite its old comment.
              */
 
-            await tx.followUp.update({
-              where: {
-                id:
-                  existing.id,
-              },
+            if (existing.enquiryId) {
+              await tx.followUp.updateMany({
+                where: {
+                  enquiryId: existing.enquiryId,
+                  userId,
+                  status: "PENDING",
+                },
+                data: {
+                  status: "COMPLETED",
+                  completedAt: now,
+                },
+              });
+            } else {
+              await tx.followUp.update({
+                where: {
+                  id:
+                    existing.id,
+                },
 
-              data: {
-                status:
-                  "COMPLETED",
+                data: {
+                  status:
+                    "COMPLETED",
 
-                completedAt:
-                  now,
-              },
-            });
+                  completedAt:
+                    now,
+                },
+              });
+            }
 
             /*
              * New discussion becomes a new row.
@@ -1261,20 +1319,34 @@ export async function PUT(
           async (
             tx
           ) => {
-            await tx.followUp.update({
-              where: {
-                id:
-                  existing.id,
-              },
+            if (existing.enquiryId) {
+              await tx.followUp.updateMany({
+                where: {
+                  enquiryId: existing.enquiryId,
+                  userId,
+                  status: "PENDING",
+                },
+                data: {
+                  status: "COMPLETED",
+                  completedAt: now,
+                },
+              });
+            } else {
+              await tx.followUp.update({
+                where: {
+                  id:
+                    existing.id,
+                },
 
-              data: {
-                status:
-                  "COMPLETED",
+                data: {
+                  status:
+                    "COMPLETED",
 
-                completedAt:
-                  now,
-              },
-            });
+                  completedAt:
+                    now,
+                },
+              });
+            }
 
             const history =
               await tx.followUp.create({
@@ -1392,20 +1464,34 @@ export async function PUT(
           async (
             tx
           ) => {
-            await tx.followUp.update({
-              where: {
-                id:
-                  existing.id,
-              },
+            if (existing.enquiryId) {
+              await tx.followUp.updateMany({
+                where: {
+                  enquiryId: existing.enquiryId,
+                  userId,
+                  status: "PENDING",
+                },
+                data: {
+                  status: "COMPLETED",
+                  completedAt: now,
+                },
+              });
+            } else {
+              await tx.followUp.update({
+                where: {
+                  id:
+                    existing.id,
+                },
 
-              data: {
-                status:
-                  "COMPLETED",
+                data: {
+                  status:
+                    "COMPLETED",
 
-                completedAt:
-                  now,
-              },
-            });
+                  completedAt:
+                    now,
+                },
+              });
+            }
 
             const history =
               await tx.followUp.create({
@@ -1515,20 +1601,34 @@ export async function PUT(
           async (
             tx
           ) => {
-            await tx.followUp.update({
-              where: {
-                id:
-                  existing.id,
-              },
+            if (existing.enquiryId) {
+              await tx.followUp.updateMany({
+                where: {
+                  enquiryId: existing.enquiryId,
+                  userId,
+                  status: "PENDING",
+                },
+                data: {
+                  status: "COMPLETED",
+                  completedAt: now,
+                },
+              });
+            } else {
+              await tx.followUp.update({
+                where: {
+                  id:
+                    existing.id,
+                },
 
-              data: {
-                status:
-                  "COMPLETED",
+                data: {
+                  status:
+                    "COMPLETED",
 
-                completedAt:
-                  now,
-              },
-            });
+                  completedAt:
+                    now,
+                },
+              });
+            }
 
             const history =
               await tx.followUp.create({
@@ -1806,11 +1906,16 @@ export async function DELETE(
       );
     }
 
+    const actor = await getActor(request, userId);
+
     const existing =
       await prisma.followUp.findFirst({
         where: {
           id,
           userId,
+          ...(actor.type === "STAFF" && actor.staffId
+            ? staffFollowUpScope(actor.staffId)
+            : {}),
         },
 
         select: {

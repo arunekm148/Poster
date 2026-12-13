@@ -431,6 +431,19 @@ export function doesEnquiryMatchUserFilter(
   return false;
 }
 
+export function countUniqueFollowUpLeads(
+  items: Pick<FollowUpActorRecord, "id" | "enquiryId" | "customerId">[]
+): number {
+  const keys = new Set<string>();
+  for (const item of items) {
+    const key =
+      item.enquiryId ||
+      (item.customerId ? `customer:${item.customerId}` : item.id);
+    if (key) keys.add(key);
+  }
+  return keys.size;
+}
+
 export type FollowUpDatePreset =
   | "ALL"
   | "TODAY"
@@ -773,3 +786,129 @@ export function computeStaffPerformanceStats(
     };
   });
 }
+
+export const FOLLOW_UP_POSITIVE_STATUS_CHIPS = [
+  { label: "✅ Positive Lead", text: "Positive lead — interested in policy" },
+  { label: "📄 Quote Shared", text: "Positive — quotation shared, follow up for closing" },
+  { label: "👍 Ready to Proceed", text: "Positive — ready to proceed / documents expected" },
+  { label: "🤝 Callback Fixed", text: "Positive — discussion done, next follow-up fixed" },
+] as const;
+
+export const FOLLOW_UP_CALL_STATUS_CHIPS = [
+  { label: "📵 Customer Not Attending", text: "Customer not attending call" },
+  { label: "📞 Call Not Taking", text: "Ringing, call not taking" },
+  { label: "🔌 Not Reachable", text: "Phone switched off / not reachable" },
+  { label: "🗣️ Callback Requested", text: "Customer busy, requested callback" },
+  { label: "💬 WhatsApp Sent", text: "Call not connected, sent WhatsApp follow-up" },
+] as const;
+
+export const CASE_LOST_REASON_CHIPS = [
+  "Price too high",
+  "Bought outside",
+  "Not answering multiple calls",
+  "Not interested",
+] as const;
+
+export const CANCELLATION_REASON_CHIPS = [
+  "Customer cancelled request",
+  "Duplicate entry",
+  "Wrong / invalid number",
+  "Policy already renewed",
+] as const;
+
+export type QuickNextFollowUpPreset = {
+  label: string;
+  addHours?: number;
+  daysOffset?: number;
+  hours?: number;
+  minutes?: number;
+};
+
+export const QUICK_NEXT_FOLLOW_UP_PRESETS: readonly QuickNextFollowUpPreset[] = [
+  { label: "+2 Hours", addHours: 2 },
+  { label: "Tomorrow 10 AM", daysOffset: 1, hours: 10, minutes: 0 },
+  { label: "Tomorrow 4 PM", daysOffset: 1, hours: 16, minutes: 0 },
+  { label: "+2 Days", daysOffset: 2, hours: 10, minutes: 0 },
+  { label: "+1 Week", daysOffset: 7, hours: 10, minutes: 0 },
+];
+
+export function formatLocalDateTimeInput(date: Date): string {
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  const hh = String(date.getHours()).padStart(2, "0");
+  const min = String(date.getMinutes()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+}
+
+export function buildQuickNextFollowUpInput(
+  baseValue: string,
+  preset: QuickNextFollowUpPreset
+): string {
+  const parsed = baseValue ? new Date(baseValue) : new Date();
+  const baseDate = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  const target = new Date(baseDate.getTime());
+
+  if (typeof preset.addHours === "number") {
+    target.setHours(target.getHours() + preset.addHours);
+    return formatLocalDateTimeInput(target);
+  }
+
+  target.setDate(target.getDate() + (preset.daysOffset || 0));
+  if (typeof preset.hours === "number") {
+    target.setHours(preset.hours, preset.minutes || 0, 0, 0);
+  }
+  return formatLocalDateTimeInput(target);
+}
+
+export type LocalViewerInfo = {
+  isStaff: boolean;
+  staffId: string;
+  staffName: string;
+};
+
+export function detectLocalStaffViewer(): LocalViewerInfo {
+  if (typeof window === "undefined") {
+    return { isStaff: false, staffId: "", staffName: "" };
+  }
+
+  const accountType = String(localStorage.getItem("accountType") || "")
+    .trim()
+    .toUpperCase();
+
+  for (const key of ["staffUser", "user", "agentUser"]) {
+    const raw = localStorage.getItem(key);
+    if (!raw) continue;
+    try {
+      const parsed = JSON.parse(raw);
+      const parsedType = String(parsed?.accountType || "").trim().toUpperCase();
+      const hasStaffMeta = Boolean(
+        parsed?.staffRole ||
+          parsed?.staffCode ||
+          parsedType === "STAFF" ||
+          accountType === "STAFF"
+      );
+      if (hasStaffMeta && parsed?.id) {
+        return {
+          isStaff: true,
+          staffId: String(parsed.id || ""),
+          staffName: String(parsed.name || ""),
+        };
+      }
+    } catch {
+      // Ignore malformed localStorage
+    }
+  }
+
+  if (accountType === "STAFF") {
+    return {
+      isStaff: true,
+      staffId: String(localStorage.getItem("loginId") || ""),
+      staffName: String(localStorage.getItem("userName") || ""),
+    };
+  }
+
+  return { isStaff: false, staffId: "", staffName: "" };
+}
+
+

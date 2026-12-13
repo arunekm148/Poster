@@ -265,6 +265,12 @@ export default function EditStaffPage() {
     useState(true);
 
   const [
+    canViewAllSubAgents,
+    setCanViewAllSubAgents,
+  ] =
+    useState(false);
+
+  const [
     isActive,
     setIsActive,
   ] =
@@ -459,6 +465,12 @@ export default function EditStaffPage() {
             false
         );
 
+        setCanViewAllSubAgents(
+          Boolean(
+            item.canViewAllSubAgents
+          )
+        );
+
         setIsActive(
           item.isActive !==
             false
@@ -598,6 +610,7 @@ export default function EditStaffPage() {
                 notes,
 
                 loginEnabled,
+                canViewAllSubAgents,
                 isActive,
 
                 inactiveReason:
@@ -1153,8 +1166,8 @@ export default function EditStaffPage() {
           </SectionCard>
 
           <SectionCard
-            title="⚙️ Account Status"
-            description="Login and active status."
+            title="⚙️ Account Status & Permissions"
+            description="Login, Sub-Agent access permission, and active status."
           >
 
             <div className="space-y-3">
@@ -1178,6 +1191,25 @@ export default function EditStaffPage() {
                 <span className="font-black">
                   Enable Staff Login
                 </span>
+              </label>
+
+              <label className="flex items-start gap-3 rounded-xl border border-violet-200 bg-violet-50 p-4">
+                <input
+                  type="checkbox"
+                  checked={canViewAllSubAgents}
+                  onChange={(e) =>
+                    setCanViewAllSubAgents(e.target.checked)
+                  }
+                  className="mt-0.5 h-5 w-5"
+                />
+                <div>
+                  <span className="block font-black text-violet-950">
+                    🤝 Allow Viewing &amp; Selecting All Sub-Agents
+                  </span>
+                  <span className="mt-0.5 block text-xs font-semibold text-violet-800">
+                    When enabled, this staff user can see and select any Sub-Agent across enquiries, renewals, and policies (instead of only assigned Sub-Agents).
+                  </span>
+                </div>
               </label>
 
               <label className="flex items-center gap-3 rounded-xl bg-blue-50 p-4">

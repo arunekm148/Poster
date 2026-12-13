@@ -54,6 +54,7 @@ type StaffMember = {
   notes?: string | null;
 
   loginEnabled: boolean;
+  canViewAllSubAgents?: boolean;
   isActive: boolean;
 
   inactiveReason?: string | null;
@@ -2965,6 +2966,12 @@ function StaffCard({
             {!member.loginEnabled && (
               <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-700">
                 Login Disabled
+              </span>
+            )}
+
+            {member.canViewAllSubAgents && (
+              <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-1 text-xs font-black text-violet-700">
+                🤝 All Sub-Agents
               </span>
             )}
 

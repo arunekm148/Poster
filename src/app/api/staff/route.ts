@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
+import { ensureStaffCanViewAllSubAgentsColumn } from "@/lib/staffPermissions";
 
 /* -------------------------------------------------------------------------- */
 /* HELPERS                                                                    */
@@ -67,6 +68,8 @@ export async function GET(request: Request) {
         }
       );
     }
+
+    await ensureStaffCanViewAllSubAgentsColumn();
 
     /* ---------------------------------------------------------------------- */
     /* CONFIRM OWNER EXISTS                                                   */
@@ -142,6 +145,7 @@ export async function GET(request: Request) {
           notes: true,
 
           loginEnabled: true,
+          canViewAllSubAgents: true,
           isActive: true,
 
           inactiveReason: true,
@@ -300,6 +304,9 @@ export async function POST(request: Request) {
     const loginEnabled =
       body.loginEnabled !== false;
 
+    const canViewAllSubAgents =
+      body.canViewAllSubAgents === true;
+
     /* ---------------------------------------------------------------------- */
     /* BASIC VALIDATION                                                       */
     /* ---------------------------------------------------------------------- */
@@ -316,6 +323,8 @@ export async function POST(request: Request) {
         }
       );
     }
+
+    await ensureStaffCanViewAllSubAgentsColumn();
 
     if (!staffCode) {
       return NextResponse.json(
@@ -708,6 +717,7 @@ export async function POST(request: Request) {
             notes || null,
 
           loginEnabled,
+          canViewAllSubAgents,
 
           password:
             passwordHash,
@@ -742,6 +752,7 @@ export async function POST(request: Request) {
           notes: true,
 
           loginEnabled: true,
+          canViewAllSubAgents: true,
           isActive: true,
 
           createdAt: true,

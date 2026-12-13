@@ -229,6 +229,17 @@ async function getActiveStaffFromRequest(
   return null;
 }
 
+function staffEnquiryScope(staffId: string) {
+  return {
+    OR: [
+      { originStaffId: staffId },
+      { assignedStaffId: staffId },
+      { originSupervisorId: staffId },
+      { assignedSupervisorId: staffId },
+    ],
+  };
+}
+
 /* -------------------------------------------------------------------------- */
 /* GET ENQUIRIES / SINGLE ENQUIRY                                             */
 /* -------------------------------------------------------------------------- */
@@ -284,6 +295,8 @@ export async function GET(
       return userCheck.response;
     }
 
+    const activeStaff = await getActiveStaffFromRequest(request, userId);
+
     /* ---------------------------------------------------------------------- */
     /* SINGLE ENQUIRY                                                         */
     /* ---------------------------------------------------------------------- */
@@ -295,6 +308,7 @@ export async function GET(
             id: enquiryId,
             userId,
             isActive: true,
+            ...(activeStaff ? staffEnquiryScope(activeStaff.id) : {}),
           },
 
           include: {
@@ -361,6 +375,11 @@ export async function GET(
       return NextResponse.json(
         {
           success: true,
+          viewer: {
+            isStaff: Boolean(activeStaff),
+            staffId: activeStaff?.id || null,
+            staffName: activeStaff?.name || null,
+          },
           enquiry,
         },
         {
@@ -378,6 +397,7 @@ export async function GET(
         where: {
           userId,
           isActive: true,
+          ...(activeStaff ? staffEnquiryScope(activeStaff.id) : {}),
 
           ...(customerId
             ? {
@@ -449,6 +469,11 @@ export async function GET(
     return NextResponse.json(
       {
         success: true,
+        viewer: {
+          isStaff: Boolean(activeStaff),
+          staffId: activeStaff?.id || null,
+          staffName: activeStaff?.name || null,
+        },
         enquiries,
       },
       {
@@ -949,12 +974,15 @@ export async function PUT(
       return userCheck.response;
     }
 
+    const activeStaff = await getActiveStaffFromRequest(request, userId);
+
     const existing =
       await prisma.enquiry.findFirst({
         where: {
           id,
           userId,
           isActive: true,
+          ...(activeStaff ? staffEnquiryScope(activeStaff.id) : {}),
         },
 
         select: {
@@ -1211,6 +1239,168 @@ export async function PUT(
         success: false,
         message:
           "Unable to update enquiry.",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* DELETE ENQUIRY                                                             */
+/* -------------------------------------------------------------------------- */
+
+export async function DELETE(
+  request: NextRequest
+) {
+  try {
+    const { searchParams } =
+      new URL(request.url);
+
+    let id =
+      searchParams
+        .get("id")
+        ?.trim() || "";
+
+    let userId =
+      searchParams
+        .get("userId")
+        ?.trim() || "";
+
+    if (!id || !userId) {
+      const body =
+        await request
+          .json()
+          .catch(() => ({}));
+
+      if (!id && body?.id) {
+        id = String(
+          body.id
+        ).trim();
+      }
+
+      if (
+        !userId &&
+        body?.userId
+      ) {
+        userId = String(
+          body.userId
+        ).trim();
+      }
+    }
+
+    if (!id || !userId) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Enquiry ID and User ID are required.",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    const session =
+      getSessionFromRequest(
+        request
+      );
+
+    if (
+      session?.userId &&
+      session.userId !== userId
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "You do not have permission to delete this enquiry.",
+        },
+        {
+          status: 403,
+        }
+      );
+    }
+
+    const userCheck =
+      await validateUser(
+        userId
+      );
+
+    if (!userCheck.ok) {
+      return userCheck.response;
+    }
+
+    const activeStaff = await getActiveStaffFromRequest(request, userId);
+
+    const existing =
+      await prisma.enquiry.findFirst({
+        where: {
+          id,
+          userId,
+          isActive: true,
+          ...(activeStaff ? staffEnquiryScope(activeStaff.id) : {}),
+        },
+        select: {
+          id: true,
+        },
+      });
+
+    if (!existing) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Enquiry not found.",
+        },
+        {
+          status: 404,
+        }
+      );
+    }
+
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.followUp.deleteMany({
+          where: {
+            enquiryId:
+              existing.id,
+          },
+        });
+
+        await tx.enquiry.delete({
+          where: {
+            id: existing.id,
+          },
+        });
+      }
+    );
+
+    return NextResponse.json(
+      {
+        success: true,
+        message:
+          "Enquiry deleted successfully.",
+        deletedId:
+          existing.id,
+      },
+      {
+        status: 200,
+      }
+    );
+  } catch (error) {
+    console.error(
+      "DELETE ENQUIRY ERROR:",
+      error
+    );
+
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          "Unable to delete enquiry.",
       },
       {
         status: 500,

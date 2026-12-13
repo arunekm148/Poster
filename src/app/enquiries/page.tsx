@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import FollowUpExportBar from "@/components/FollowUpExportBar";
 import StaffPerformanceChart from "@/components/StaffPerformanceChart";
+import EnquiryFollowUpSwitch from "@/components/EnquiryFollowUpSwitch";
 import {
   EnquiryLeadType,
   EnquiryStaffRef,
@@ -15,6 +16,8 @@ import {
   UserFollowUpBucket,
   buildUserFilterOptions,
   computeStaffPerformanceStats,
+  countUniqueFollowUpLeads,
+  detectLocalStaffViewer,
   doesActorMatchFilterKey,
   doesEnquiryMatchUserFilter,
   doesIstDateMatchRange,
@@ -70,12 +73,17 @@ type Enquiry = {
 };
 
 type LeadType = EnquiryLeadType;
-type SummaryFilter = "ALL" | "OPEN" | "FOLLOW_UP" | "CONVERTED";
+type SummaryFilter = "ALL" | "OPEN" | "FOLLOW_UP" | "CONVERTED" | "CLOSED";
 type FollowUpStatusTab = "ALL" | "PENDING" | "COMPLETED" | "CLOSED";
 
 type EnquiryApiResponse = {
   success?: boolean;
   message?: string;
+  viewer?: {
+    isStaff?: boolean;
+    staffId?: string | null;
+    staffName?: string | null;
+  };
   enquiries?: Enquiry[];
   data?: Enquiry[];
 };
@@ -174,6 +182,7 @@ function matchesSummaryFilter(enquiry: Enquiry, filter: SummaryFilter): boolean 
   const status = normalizeStatus(enquiry.status);
   if (filter === "OPEN") return status === "NEW" || status === "OPEN";
   if (filter === "FOLLOW_UP") return ["FOLLOW_UP", "FOLLOWUP", "PENDING"].includes(status);
+  if (filter === "CLOSED") return ["LOST", "CLOSED", "CANCELLED"].includes(status);
   return status === "CONVERTED";
 }
 
@@ -182,9 +191,13 @@ export default function EnquiriesPage() {
   const [followUps, setFollowUps] = useState<FollowUpActorRecord[]>([]);
   const [registeredStaff, setRegisteredStaff] = useState<RegisteredStaffMember[]>([]);
   const [agentName, setAgentName] = useState("");
+  const [viewer, setViewer] = useState(() => detectLocalStaffViewer());
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState("");
+  const [deletingId, setDeletingId] = useState("");
   const [summaryFilter, setSummaryFilter] = useState<SummaryFilter>("ALL");
   const [selectedUserKey, setSelectedUserKey] = useState("ALL");
   const [followUpStatusTab, setFollowUpStatusTab] = useState<FollowUpStatusTab>("ALL");
@@ -244,6 +257,13 @@ export default function EnquiriesPage() {
         : [];
 
       setEnquiries(list);
+      if (data.viewer) {
+        setViewer({
+          isStaff: Boolean(data.viewer.isStaff),
+          staffId: String(data.viewer.staffId || ""),
+          staffName: String(data.viewer.staffName || ""),
+        });
+      }
 
       if (followUpsResult.status === "fulfilled" && followUpsResult.value.ok) {
         const followUpData: FollowUpListResponse = await followUpsResult.value
@@ -270,6 +290,47 @@ export default function EnquiriesPage() {
       setError(err instanceof Error ? err.message : "Unable to load enquiries.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleDeleteEnquiry(enquiryId: string) {
+    if (deletingId) return;
+
+    const activeUserId = getLoggedInUserId();
+    if (!activeUserId) {
+      setError("Logged-in user information was not found. Please login again.");
+      return;
+    }
+
+    try {
+      setDeletingId(enquiryId);
+      setError("");
+      setSuccessMessage("");
+
+      const response = await fetch(
+        `/api/enquiries?id=${encodeURIComponent(enquiryId)}&userId=${encodeURIComponent(activeUserId)}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
+      );
+
+      const data: { success?: boolean; message?: string } = await response
+        .json()
+        .catch(() => ({}));
+
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Unable to delete enquiry.");
+      }
+
+      setEnquiries((prev) => prev.filter((item) => item.id !== enquiryId));
+      setFollowUps((prev) => prev.filter((item) => item.enquiryId !== enquiryId));
+      setConfirmDeleteId("");
+      setSuccessMessage(data.message || "Enquiry deleted successfully.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete enquiry.");
+    } finally {
+      setDeletingId("");
     }
   }
 
@@ -328,7 +389,7 @@ export default function EnquiriesPage() {
   // Optimized single-pass memoization for summary counts, enquiry list, and user-wise follow-ups
   const { counts, filteredEnquiries, latestFollowUpByEnquiry } = useMemo(() => {
     const query = search.trim().toLowerCase();
-    const countsMap = { total: 0, open: 0, followUp: 0, converted: 0 };
+    const countsMap = { total: 0, open: 0, followUp: 0, converted: 0, closed: 0 };
 
     const followUpsByEnquiryMap = new Map<string, FollowUpActorRecord[]>();
     const latestMap = new Map<string, FollowUpActorRecord>();
@@ -383,6 +444,7 @@ export default function EnquiriesPage() {
       if (status === "NEW" || status === "OPEN") countsMap.open++;
       if (["FOLLOW_UP", "FOLLOWUP", "PENDING"].includes(status)) countsMap.followUp++;
       if (status === "CONVERTED") countsMap.converted++;
+      if (["LOST", "CLOSED", "CANCELLED"].includes(status)) countsMap.closed++;
 
       if (!matchesSummaryFilter(enquiry, summaryFilter)) return false;
       if (!query) return true;
@@ -470,6 +532,16 @@ export default function EnquiriesPage() {
     allUserOptions,
   ]);
 
+    const followUpLeadCount = useMemo(
+    () => countUniqueFollowUpLeads(followUps),
+    [followUps]
+  );
+
+  const exportMatchedLeadCount = useMemo(
+    () => countUniqueFollowUpLeads(exportMatchedFollowUps),
+    [exportMatchedFollowUps]
+  );
+
   const hasAnyFilter =
     selectedUserKey !== "ALL" ||
     followUpStatusTab !== "ALL" ||
@@ -488,13 +560,19 @@ export default function EnquiriesPage() {
   return (
     <main className="min-h-screen bg-slate-50 p-4 pb-24 text-slate-950">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <Link
-            href="/dashboard"
+            href={viewer.isStaff ? "/staff/dashboard" : "/dashboard"}
             className="inline-flex rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-black text-white hover:bg-slate-800"
           >
             ← Dashboard
           </Link>
+
+          <EnquiryFollowUpSwitch
+            activeTab="ENQUIRIES"
+            enquiryCount={!loading ? enquiries.length : undefined}
+            followUpCount={!loading ? followUpLeadCount : undefined}
+          />
         </div>
 
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -514,12 +592,14 @@ export default function EnquiriesPage() {
               📞 Follow-ups
             </Link>
 
-            <Link
-              href="/enquiries/import"
-              className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-black text-emerald-800 hover:bg-emerald-100"
-            >
-              📊 Import Excel
-            </Link>
+            {!viewer.isStaff && (
+              <Link
+                href="/enquiries/import"
+                className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-black text-emerald-800 hover:bg-emerald-100"
+              >
+                📊 Import Excel
+              </Link>
+            )}
 
             <Link
               href="/enquiries/add?leadType=RENEWAL_FOLLOW_UP"
@@ -538,7 +618,7 @@ export default function EnquiriesPage() {
         </div>
 
         {!loading && (
-          <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
             <SummaryCard
               label="Total"
               value={counts.total}
@@ -570,6 +650,13 @@ export default function EnquiriesPage() {
               active={summaryFilter === "CONVERTED"}
               onClick={() => setSummaryFilter("CONVERTED")}
             />
+            <SummaryCard
+              label="Closed / Lost"
+              value={counts.closed}
+              icon="❌"
+              active={summaryFilter === "CLOSED"}
+              onClick={() => setSummaryFilter("CLOSED")}
+            />
           </div>
         )}
 
@@ -594,7 +681,7 @@ export default function EnquiriesPage() {
                     👥 User-wise Follow-up List
                   </h2>
                   <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-black text-orange-800">
-                    {filteredFollowUpCount} {filteredFollowUpCount === 1 ? "follow-up" : "follow-ups"} · {visibleUserBuckets.length} {visibleUserBuckets.length === 1 ? "user" : "users"}
+                    {exportMatchedLeadCount} {exportMatchedLeadCount === 1 ? "lead" : "leads"} · {filteredFollowUpCount} {filteredFollowUpCount === 1 ? "log" : "logs"} · {visibleUserBuckets.length} {visibleUserBuckets.length === 1 ? "user" : "users"}
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs font-semibold text-slate-500">
@@ -622,29 +709,40 @@ export default function EnquiriesPage() {
             {showUserFollowUps && (
               <div className="mt-3 space-y-3">
                 <div className="grid items-end gap-3 border-t border-slate-100 pt-3 sm:grid-cols-3">
-                  <div>
-                    <label
-                      htmlFor="enquiry-user-followup-filter"
-                      className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-500"
-                    >
-                      Filter by User / Staff
-                    </label>
-                    <select
-                      id="enquiry-user-followup-filter"
-                      value={selectedUserKey}
-                      onChange={(e) => setSelectedUserKey(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-                    >
-                      <option value="ALL">
-                        All Users / Staff ({dateScopedFollowUps.length})
-                      </option>
-                      {allUserOptions.map((opt) => (
-                        <option key={opt.key} value={opt.key}>
-                          {formatUserFilterOptionLabel(opt)}
+                  {viewer.isStaff ? (
+                    <div>
+                      <span className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-500">
+                        Data Scope
+                      </span>
+                      <div className="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-sm font-black text-blue-800">
+                        🔒 My Leads Only{viewer.staffName ? ` (${viewer.staffName})` : ""}
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <label
+                        htmlFor="enquiry-user-followup-filter"
+                        className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-500"
+                      >
+                        Filter by User / Staff
+                      </label>
+                      <select
+                        id="enquiry-user-followup-filter"
+                        value={selectedUserKey}
+                        onChange={(e) => setSelectedUserKey(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                      >
+                        <option value="ALL">
+                          All Users / Staff ({dateScopedFollowUps.length})
                         </option>
-                      ))}
-                    </select>
-                  </div>
+                        {allUserOptions.map((opt) => (
+                          <option key={opt.key} value={opt.key}>
+                            {formatUserFilterOptionLabel(opt)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
                   <div>
                     <label
@@ -793,46 +891,50 @@ export default function EnquiriesPage() {
                   </div>
                 )}
 
-                <FollowUpExportBar
-                  items={exportMatchedFollowUps}
-                  userOptions={allUserOptions}
-                  selectedUserKey={selectedUserKey}
-                  agentName={agentName}
-                  dateSummary={
-                    isDateFilterActive
-                      ? activeDateRange.from === activeDateRange.to
-                        ? formatIstDateKeyShort(activeDateRange.from)
-                        : `${formatIstDateKeyShort(
-                            activeDateRange.from
-                          )} - ${formatIstDateKeyShort(activeDateRange.to)}`
-                      : "All Dates"
-                  }
-                  statusLabel={
-                    followUpStatusTab === "ALL"
-                      ? "All Status"
-                      : followUpStatusTab === "PENDING"
-                        ? "Pending"
-                        : followUpStatusTab === "COMPLETED"
-                          ? "Completed"
-                          : "Closed / Lost"
-                  }
-                  baseFileName="agentsindia-followups"
-                />
+                {!viewer.isStaff && (
+                  <>
+                    <FollowUpExportBar
+                      items={exportMatchedFollowUps}
+                      userOptions={allUserOptions}
+                      selectedUserKey={selectedUserKey}
+                      agentName={agentName}
+                      dateSummary={
+                        isDateFilterActive
+                          ? activeDateRange.from === activeDateRange.to
+                            ? formatIstDateKeyShort(activeDateRange.from)
+                            : `${formatIstDateKeyShort(
+                                activeDateRange.from
+                              )} - ${formatIstDateKeyShort(activeDateRange.to)}`
+                          : "All Dates"
+                      }
+                      statusLabel={
+                        followUpStatusTab === "ALL"
+                          ? "All Status"
+                          : followUpStatusTab === "PENDING"
+                            ? "Pending"
+                            : followUpStatusTab === "COMPLETED"
+                              ? "Completed"
+                              : "Closed / Lost"
+                      }
+                      baseFileName="agentsindia-followups"
+                    />
 
-                <StaffPerformanceChart
-                  stats={staffPerformanceStats}
-                  selectedUserKey={selectedUserKey}
-                  dateLabel={
-                    isDateFilterActive
-                      ? activeDateRange.from === activeDateRange.to
-                        ? formatIstDateKeyShort(activeDateRange.from)
-                        : `${formatIstDateKeyShort(
-                            activeDateRange.from
-                          )} – ${formatIstDateKeyShort(activeDateRange.to)}`
-                      : "All Dates"
-                  }
-                  onSelectUser={setSelectedUserKey}
-                />
+                    <StaffPerformanceChart
+                      stats={staffPerformanceStats}
+                      selectedUserKey={selectedUserKey}
+                      dateLabel={
+                        isDateFilterActive
+                          ? activeDateRange.from === activeDateRange.to
+                            ? formatIstDateKeyShort(activeDateRange.from)
+                            : `${formatIstDateKeyShort(
+                                activeDateRange.from
+                              )} – ${formatIstDateKeyShort(activeDateRange.to)}`
+                          : "All Dates"
+                      }
+                      onSelectUser={setSelectedUserKey}
+                    />
+                  </>
+                )}
 
                 {visibleUserBuckets.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center text-xs font-bold text-slate-500">
@@ -870,6 +972,12 @@ export default function EnquiriesPage() {
               </div>
             )}
           </section>
+        )}
+
+        {successMessage && (
+          <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-800">
+            ✅ {successMessage}
+          </div>
         )}
 
         {error && (
@@ -941,6 +1049,11 @@ export default function EnquiriesPage() {
                 key={enquiry.id}
                 enquiry={enquiry}
                 latestFollowUp={latestFollowUpByEnquiry.get(enquiry.id)}
+                confirmingDelete={confirmDeleteId === enquiry.id}
+                deleting={deletingId === enquiry.id}
+                onRequestDelete={() => setConfirmDeleteId(enquiry.id)}
+                onCancelDelete={() => setConfirmDeleteId("")}
+                onConfirmDelete={() => void handleDeleteEnquiry(enquiry.id)}
               />
             ))}
           </div>
@@ -1125,9 +1238,19 @@ function UserFollowUpSection({
 function EnquiryCard({
   enquiry,
   latestFollowUp,
+  confirmingDelete,
+  deleting,
+  onRequestDelete,
+  onCancelDelete,
+  onConfirmDelete,
 }: {
   enquiry: Enquiry;
   latestFollowUp?: FollowUpActorRecord;
+  confirmingDelete: boolean;
+  deleting: boolean;
+  onRequestDelete: () => void;
+  onCancelDelete: () => void;
+  onConfirmDelete: () => void;
 }) {
   const customer = enquiry.customer;
   const customerId = customer?.id || "";
@@ -1266,6 +1389,38 @@ function EnquiryCard({
           >
             🤝 Convert to Sub Agent
           </Link>
+        )}
+
+        {!confirmingDelete ? (
+          <button
+            type="button"
+            onClick={onRequestDelete}
+            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-black text-rose-700 hover:bg-rose-100"
+          >
+            🗑️ Delete
+          </button>
+        ) : (
+          <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5">
+            <span className="text-[11px] font-black text-rose-900">
+              Delete this enquiry?
+            </span>
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={onConfirmDelete}
+              className="rounded-md bg-red-600 px-2.5 py-1 text-[11px] font-black text-white hover:bg-red-700 disabled:opacity-50"
+            >
+              {deleting ? "Deleting..." : "Confirm Delete"}
+            </button>
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={onCancelDelete}
+              className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+            >
+              Cancel
+            </button>
+          </div>
         )}
       </div>
     </article>

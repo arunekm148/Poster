@@ -777,6 +777,7 @@ model Staff {
   joiningDate              DateTime?
   notes                    String?
   loginEnabled             Boolean                    @default(true)
+  canViewAllSubAgents      Boolean                    @default(false)
   isActive                 Boolean                    @default(true)
   inactiveReason           String?
   inactiveAt               DateTime?

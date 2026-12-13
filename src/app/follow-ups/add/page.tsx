@@ -17,6 +17,12 @@ import {
   useSearchParams,
 } from "next/navigation";
 
+import DateTimePickerField from "@/components/DateTimePickerField";
+import {
+  FOLLOW_UP_CALL_STATUS_CHIPS,
+  FOLLOW_UP_POSITIVE_STATUS_CHIPS,
+} from "@/lib/followUpUsers";
+
 /* -------------------------------------------------------------------------- */
 /* TYPES                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -321,37 +327,6 @@ function buildNextFollowUpValue(
   );
 }
 
-function openNativeDateTimePicker(
-  input:
-    | HTMLInputElement
-    | null
-) {
-  if (!input) {
-    return;
-  }
-
-  input.focus();
-
-  const pickerInput =
-    input as HTMLInputElement & {
-      showPicker?: () => void;
-    };
-
-  if (
-    typeof pickerInput.showPicker ===
-    "function"
-  ) {
-    try {
-      pickerInput.showPicker();
-      return;
-    } catch {
-      // Fallback to focus/click below when browser blocks programmatic showPicker
-    }
-  }
-
-  input.click();
-}
-
 function formatDateTime(
   value?: string | null
 ) {
@@ -618,16 +593,6 @@ function AddFollowUpContent() {
   ] =
     useState(
       ""
-    );
-
-  const followUpInputRef =
-    useRef<HTMLInputElement | null>(
-      null
-    );
-
-  const nextFollowUpInputRef =
-    useRef<HTMLInputElement | null>(
-      null
     );
 
   const [
@@ -1111,553 +1076,354 @@ function AddFollowUpContent() {
   /* ------------------------------------------------------------------------ */
 
   return (
-    <main className="min-h-screen bg-slate-50 p-4 pb-24 text-slate-950">
+    <main className="min-h-screen bg-slate-100/70 px-3 py-2 text-slate-950 sm:px-5 lg:flex lg:h-screen lg:flex-col lg:overflow-hidden lg:py-3">
 
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col lg:min-h-0">
 
-        {/* TOP BUTTONS */}
+        <div className="flex flex-1 flex-col rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4 lg:min-h-0">
 
-        <div className="mb-4 flex flex-wrap gap-2">
-
-          <Link
-            href={
-              enquiryId
-                ? `/enquiries/${enquiryId}`
-                : "/enquiries"
-            }
-            className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-black text-white hover:bg-slate-800"
-          >
-            ← Enquiry
-          </Link>
-
-          <Link
-            href="/follow-ups"
-            className="rounded-xl border border-orange-300 bg-orange-50 px-4 py-2.5 text-sm font-black text-orange-800 hover:bg-orange-100"
-          >
-            Follow-ups
-          </Link>
-
-        </div>
-
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-
-          <p className="text-xs font-black uppercase tracking-wider text-orange-700">
-            Sales Follow-up
-          </p>
-
-          <h1 className="mt-1 text-2xl font-black">
-            Add Follow-up
-          </h1>
-
-          <p className="mt-2 text-sm font-semibold text-slate-500">
-            Record each discussion without deleting the previous history.
-          </p>
-
-          {/* CUSTOMER */}
-
-          <div className="mt-5 rounded-2xl border border-teal-200 bg-teal-50 p-4">
-
-            <p className="text-xs font-black uppercase text-teal-700">
-              Enquiry
-            </p>
-
-            <h2 className="mt-1 text-xl font-black text-teal-950">
-              {customerName}
-            </h2>
-
-            <div className="mt-2 flex flex-wrap gap-3 text-sm font-bold text-teal-800">
-
-              {customerPhone && (
-                <span>
-                  📱{" "}
-                  {customerPhone}
-                </span>
-              )}
-
-              {businessType && (
-                <span>
-                  🛡️{" "}
-                  {businessType}
-                </span>
-              )}
-
+          {/* COMPACT TOP BAR */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="rounded-md bg-orange-100 px-2.5 py-0.5 text-xs font-black uppercase tracking-wider text-orange-800">
+                Sales Follow-up
+              </span>
+              <h1 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">
+                Add Follow-up
+              </h1>
+              <span className="hidden text-sm font-semibold text-slate-500 md:inline">
+                Record discussion &amp; schedule next step
+              </span>
             </div>
 
-          </div>
-
-          {/* ERROR */}
-
-          {error && (
-            <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700">
-              ⚠️{" "}
-              {error}
-            </div>
-          )}
-
-          {/* SUCCESS */}
-
-          {success && (
-            <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-700">
-              ✅{" "}
-              {success}
-            </div>
-          )}
-
-          {/* LEAD COMMENT */}
-
-          <div className="mt-6">
-
-            <p className="text-xs font-black uppercase tracking-wide text-slate-500">
-              Lead / Enquiry Comment
-            </p>
-
-            <div className="mt-2 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-
-              {enquiryComment ? (
-                <p className="whitespace-pre-wrap text-sm font-semibold leading-6 text-amber-950">
-                  {enquiryComment}
-                </p>
-              ) : (
-                <p className="text-sm font-semibold text-amber-700">
-                  No enquiry comment available.
-                </p>
-              )}
-
-            </div>
-
-          </div>
-
-          {/* HISTORY */}
-
-          <div className="mt-6">
-
-            <div className="flex items-center justify-between gap-3">
-
-              <div>
-
-                <p className="text-xs font-black uppercase tracking-wide text-slate-500">
-                  Previous Follow-up History
-                </p>
-
-                <p className="mt-1 text-sm font-semibold text-slate-500">
-                  Every old comment remains here.
-                </p>
-
-              </div>
-
-              {!loadingHistory && (
-                <span className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-black text-slate-700">
-                  {history.length}{" "}
-                  record
-                  {history.length ===
-                  1
-                    ? ""
-                    : "s"}
-                </span>
-              )}
-
-            </div>
-
-            {loadingHistory && (
-              <div className="mt-3 rounded-xl border bg-slate-50 p-4 text-sm font-bold text-slate-500">
-                Loading previous follow-ups...
-              </div>
-            )}
-
-            {!loadingHistory &&
-              history.length ===
-                0 && (
-                <div className="mt-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm font-semibold text-slate-500">
-                  No previous follow-up. This will be the first entry.
-                </div>
-              )}
-
-            {!loadingHistory &&
-              history.length >
-                0 && (
-                <div className="mt-3 space-y-3">
-
-                  {history.map(
-                    (
-                      item,
-                      index
-                    ) => (
-                      <div
-                        key={
-                          item.id
-                        }
-                        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-                      >
-
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-
-                          <div>
-
-                            <p className="font-black text-slate-900">
-                              {getCreatorName(
-                                item,
-                                agentName
-                              )}
-                            </p>
-
-                            <div className="mt-1 flex flex-wrap items-center gap-2">
-
-                              <span
-                                className={`rounded-md px-2 py-1 text-xs font-black ${
-                                  item.createdByType ===
-                                  "STAFF"
-                                    ? "bg-violet-100 text-violet-800"
-                                    : item.createdByType ===
-                                        "AGENT"
-                                      ? "bg-teal-100 text-teal-800"
-                                      : "bg-slate-100 text-slate-600"
-                                }`}
-                              >
-                                {getCreatorRole(
-                                  item
-                                )}
-                              </span>
-
-                              <span className="text-xs font-bold text-slate-500">
-                                {formatDateTime(
-                                  item.createdAt ||
-                                  item.followUpDate
-                                )}
-                              </span>
-
-                              {index ===
-                                0 && (
-                                <span className="rounded-md bg-orange-100 px-2 py-1 text-xs font-black text-orange-800">
-                                  Latest
-                                </span>
-                              )}
-
-                            </div>
-
-                          </div>
-
-                          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-black text-slate-700">
-                            {getActionLabel(
-                              item
-                            )}
-                          </span>
-
-                        </div>
-
-                        <div className="mt-3 rounded-xl bg-slate-50 p-3">
-
-                          <p className="whitespace-pre-wrap text-sm font-semibold leading-6 text-slate-800">
-                            {item.comment}
-                          </p>
-
-                        </div>
-
-                        <div className="mt-3 flex flex-wrap gap-4 text-xs font-bold text-slate-500">
-
-                          <span>
-                            Follow-up:{" "}
-                            {formatDateTime(
-                              item.followUpDate
-                            )}
-                          </span>
-
-                          {item.nextFollowUpDate && (
-                            <span className="text-orange-700">
-                              Next:{" "}
-                              {formatDateTime(
-                                item.nextFollowUpDate
-                              )}
-                            </span>
-                          )}
-
-                        </div>
-
-                        {item.lostReason && (
-                          <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-800">
-                            Lost Reason:{" "}
-                            {item.lostReason}
-                          </div>
-                        )}
-
-                        {item.cancellationReason && (
-                          <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-800">
-                            Cancellation Reason:{" "}
-                            {item.cancellationReason}
-                          </div>
-                        )}
-
-                      </div>
-                    )
-                  )}
-
-                </div>
-              )}
-
-          </div>
-
-          {/* NEW FOLLOW-UP */}
-
-          <form
-            onSubmit={
-              saveFollowUp
-            }
-            className="mt-7 space-y-5 border-t border-slate-200 pt-6"
-          >
-
-            <div>
-
-              <p className="text-xs font-black uppercase tracking-wide text-orange-700">
-                New Entry
-              </p>
-
-              <h3 className="mt-1 text-xl font-black">
-                Add New Follow-up
-              </h3>
-
-            </div>
-
-            <div>
-
-              <label className="mb-2 block text-sm font-black text-slate-800">
-                New Follow-up Remarks *
-              </label>
-
-              <textarea
-                rows={
-                  4
-                }
-                value={
-                  comment
-                }
-                onChange={(
-                  event
-                ) =>
-                  setComment(
-                    event.target.value
-                  )
-                }
-                placeholder="Example: Customer requested quotation. Call again tomorrow morning."
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-              />
-
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-
-              <div>
-
-                <div className="mb-2 flex items-center justify-between gap-2">
-
-                  <label className="block text-sm font-black text-slate-800">
-                    Follow-up Date & Time *
-                  </label>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setFollowUpDate(
-                        nowForDateTimeInput()
-                      )
-                    }
-                    className="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 transition hover:bg-slate-200"
-                  >
-                    Now
-                  </button>
-
-                </div>
-
-                <div className="flex items-stretch gap-2">
-
-                  <input
-                    ref={
-                      followUpInputRef
-                    }
-                    type="datetime-local"
-                    aria-label="Follow-up Date & Time"
-                    value={
-                      followUpDate
-                    }
-                    style={{
-                      colorScheme:
-                        "light",
-                    }}
-                    onChange={(
-                      event
-                    ) =>
-                      setFollowUpDate(
-                        event.target.value
-                      )
-                    }
-                    className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openNativeDateTimePicker(
-                        followUpInputRef.current
-                      )
-                    }
-                    className="shrink-0 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-xs font-black text-slate-700 transition hover:border-orange-400 hover:bg-orange-50 hover:text-orange-700"
-                    title="Open calendar & time picker"
-                  >
-                    📅 Pick
-                  </button>
-
-                </div>
-
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">
-                  {followUpDate
-                    ? `Selected: ${formatDateTime(
-                        followUpDate
-                      )}`
-                    : "Select follow-up date and time"}
-                </p>
-
-              </div>
-
-              <div>
-
-                <div className="mb-2 flex items-center justify-between gap-2">
-
-                  <label className="block text-sm font-black text-slate-800">
-                    Next Follow-up Date & Time
-                  </label>
-
-                  {nextFollowUpDate && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setNextFollowUpDate(
-                          ""
-                        )
-                      }
-                      className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
-                    >
-                      Clear
-                    </button>
-                  )}
-
-                </div>
-
-                <div className="flex items-stretch gap-2">
-
-                  <input
-                    ref={
-                      nextFollowUpInputRef
-                    }
-                    type="datetime-local"
-                    aria-label="Next Follow-up Date & Time"
-                    value={
-                      nextFollowUpDate
-                    }
-                    min={
-                      followUpDate ||
-                      undefined
-                    }
-                    style={{
-                      colorScheme:
-                        "light",
-                    }}
-                    onChange={(
-                      event
-                    ) =>
-                      setNextFollowUpDate(
-                        event.target.value
-                      )
-                    }
-                    className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openNativeDateTimePicker(
-                        nextFollowUpInputRef.current
-                      )
-                    }
-                    className="shrink-0 rounded-xl border border-orange-300 bg-orange-50 px-3.5 py-3 text-xs font-black text-orange-700 transition hover:bg-orange-100"
-                    title="Open calendar & time picker"
-                  >
-                    📅 Pick
-                  </button>
-
-                </div>
-
-                <div className="mt-2 flex flex-wrap gap-1.5">
-
-                  {NEXT_FOLLOW_UP_PRESETS.map(
-                    (preset) => (
-                      <button
-                        key={
-                          preset.label
-                        }
-                        type="button"
-                        onClick={() =>
-                          setNextFollowUpDate(
-                            buildNextFollowUpValue(
-                              followUpDate,
-                              preset
-                            )
-                          )
-                        }
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
-                      >
-                        {
-                          preset.label
-                        }
-                      </button>
-                    )
-                  )}
-
-                </div>
-
-                <p className="mt-1.5 text-xs font-semibold text-slate-500">
-                  {nextFollowUpDate
-                    ? `Next reminder: ${formatDateTime(
-                        nextFollowUpDate
-                      )}`
-                    : "Optional — click 📅 Pick or choose a quick time above"}
-                </p>
-
-              </div>
-
-            </div>
-
-            <p className="rounded-xl bg-slate-50 p-3 text-xs font-semibold text-slate-600">
-              Saving creates a new follow-up history record. Previous comments must remain unchanged.
-            </p>
-
-            <div className="flex flex-wrap justify-end gap-2">
-
+            <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={
                   enquiryId
                     ? `/enquiries/${enquiryId}`
                     : "/enquiries"
                 }
-                className="rounded-xl border border-slate-300 bg-white px-5 py-3 font-black text-slate-700 hover:bg-slate-100"
+                className="rounded-xl bg-slate-900 px-3.5 py-1.5 text-sm font-black text-white transition hover:bg-slate-800 sm:text-base"
               >
-                Cancel
+                ← Enquiry
               </Link>
 
-              <button
-                type="submit"
-                disabled={
-                  saving ||
-                  !enquiryId ||
-                  !customerId
-                }
-                className="rounded-xl bg-orange-600 px-6 py-3 font-black text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+              <Link
+                href="/follow-ups"
+                className="rounded-xl border border-orange-300 bg-orange-50 px-3.5 py-1.5 text-sm font-black text-orange-800 transition hover:bg-orange-100 sm:text-base"
               >
-                {saving
-                  ? "Saving..."
-                  : "Save Follow-up"}
-              </button>
+                Follow-ups
+              </Link>
+            </div>
+          </div>
+
+          {/* ALERTS */}
+          {error && (
+            <div className="mt-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-sm font-bold text-red-700 sm:text-base">
+              ⚠️ {error}
+            </div>
+          )}
+
+          {success && (
+            <div className="mt-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-sm font-bold text-emerald-700 sm:text-base">
+              ✅ {success}
+            </div>
+          )}
+
+          {/* MASTER-DETAIL SPLIT VIEWPORT */}
+          <div className="mt-3 grid flex-1 gap-3.5 lg:min-h-0 lg:grid-cols-12">
+
+            {/* LEFT PANE: CUSTOMER CONTEXT & SCROLLABLE TIMELINE */}
+            <div className="flex flex-col gap-2.5 lg:col-span-5 lg:min-h-0">
+
+              {/* CUSTOMER CARD */}
+              <div className="shrink-0 rounded-xl border border-teal-200 bg-teal-50/80 px-3.5 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-black uppercase tracking-wider text-teal-700">
+                      Enquiry Customer
+                    </p>
+                    <h2 className="text-xl font-black leading-tight text-teal-950 sm:text-2xl">
+                      {customerName}
+                    </h2>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {customerPhone && (
+                      <span className="rounded-lg border border-teal-200 bg-white px-2.5 py-1 text-sm font-black text-teal-900">
+                        📱 {customerPhone}
+                      </span>
+                    )}
+                    {businessType && (
+                      <span className="rounded-lg bg-teal-700 px-2.5 py-1 text-xs font-black uppercase text-white">
+                        🛡️ {businessType}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* LEAD COMMENT */}
+              <div className="shrink-0 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2">
+                <p className="text-[11px] font-black uppercase tracking-wider text-amber-800">
+                  Lead / Enquiry Comment
+                </p>
+                {enquiryComment ? (
+                  <p className="mt-0.5 line-clamp-2 whitespace-pre-wrap text-sm font-semibold leading-snug text-amber-950 sm:text-base">
+                    {enquiryComment}
+                  </p>
+                ) : (
+                  <p className="mt-0.5 text-sm font-semibold text-amber-800 sm:text-base">
+                    No enquiry comment available.
+                  </p>
+                )}
+              </div>
+
+              {/* HISTORY TIMELINE (INTERNALLY SCROLLABLE) */}
+              <div className="flex flex-1 flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-3 lg:min-h-0">
+                <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
+                  <p className="text-xs font-black uppercase tracking-wide text-slate-700 sm:text-sm">
+                    Previous Follow-up History
+                  </p>
+                  {!loadingHistory && (
+                    <span className="rounded-md bg-white px-2.5 py-0.5 text-xs font-black text-slate-700 ring-1 ring-slate-200 sm:text-sm">
+                      {history.length} record{history.length === 1 ? "" : "s"}
+                    </span>
+                  )}
+                </div>
+
+                {loadingHistory && (
+                  <div className="rounded-lg border border-slate-200 bg-white p-3 text-sm font-bold text-slate-500 sm:text-base">
+                    Loading previous follow-ups...
+                  </div>
+                )}
+
+                {!loadingHistory && history.length === 0 && (
+                  <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white px-4 py-4 text-center text-sm font-semibold text-slate-500 sm:text-base">
+                    No previous follow-up yet. Your entry on the right will be the first record.
+                  </div>
+                )}
+
+                {!loadingHistory && history.length > 0 && (
+                  <div className="flex-1 space-y-2 overflow-y-auto pr-1">
+                    {history.map((item, index) => (
+                      <div
+                        key={item.id}
+                        className="rounded-xl border border-slate-200 bg-white p-2.5 shadow-xs"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-sm font-black text-slate-900 sm:text-base">
+                              {getCreatorName(item, agentName)}
+                            </span>
+                            <span
+                              className={`rounded-md px-2 py-0.5 text-[11px] font-black ${
+                                item.createdByType === "STAFF"
+                                  ? "bg-violet-100 text-violet-800"
+                                  : item.createdByType === "AGENT"
+                                    ? "bg-teal-100 text-teal-800"
+                                    : "bg-slate-100 text-slate-600"
+                              }`}
+                            >
+                              {getCreatorRole(item)}
+                            </span>
+                            {index === 0 && (
+                              <span className="rounded-md bg-orange-100 px-2 py-0.5 text-[11px] font-black text-orange-800">
+                                Latest
+                              </span>
+                            )}
+                          </div>
+
+                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-black text-slate-700">
+                            {getActionLabel(item)}
+                          </span>
+                        </div>
+
+                        <p className="mt-1.5 whitespace-pre-wrap rounded-lg bg-slate-50 px-2.5 py-1.5 text-sm font-semibold leading-snug text-slate-800 sm:text-base">
+                          {item.comment}
+                        </p>
+
+                        <div className="mt-1.5 flex flex-wrap gap-3 text-xs font-bold text-slate-500">
+                          <span>
+                            Follow-up: {formatDateTime(item.followUpDate)}
+                          </span>
+                          {item.nextFollowUpDate && (
+                            <span className="text-orange-700">
+                              Next: {formatDateTime(item.nextFollowUpDate)}
+                            </span>
+                          )}
+                        </div>
+
+                        {item.lostReason && (
+                          <div className="mt-1.5 rounded-lg border border-red-200 bg-red-50 p-2 text-xs font-bold text-red-800 sm:text-sm">
+                            Lost Reason: {item.lostReason}
+                          </div>
+                        )}
+
+                        {item.cancellationReason && (
+                          <div className="mt-1.5 rounded-lg border border-red-200 bg-red-50 p-2 text-xs font-bold text-red-800 sm:text-sm">
+                            Cancellation Reason: {item.cancellationReason}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
 
             </div>
 
-          </form>
+            {/* RIGHT PANE: ADD NEW FOLLOW-UP ACTION FORM */}
+            <form
+              onSubmit={saveFollowUp}
+              className="flex flex-col justify-between gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4 lg:col-span-7 lg:min-h-0"
+            >
+              <div className="space-y-2.5">
+                {/* SECTION HEADER */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-md bg-orange-100 px-2.5 py-0.5 text-xs font-black uppercase tracking-wide text-orange-800">
+                      New Entry
+                    </span>
+                    <h3 className="text-lg font-black text-slate-950 sm:text-xl">
+                      Add New Follow-up
+                    </h3>
+                  </div>
+                  <span className="text-xs font-bold text-slate-500 sm:text-sm">
+                    Previous history stays intact
+                  </span>
+                </div>
+
+                {/* REMARKS + QUICK POSITIVE / CALL STATUS */}
+                <div>
+                  <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="follow-up-remarks"
+                      className="block text-sm font-black text-slate-800 sm:text-base"
+                    >
+                      New Follow-up Remarks *
+                    </label>
+                    <span className="text-[11px] font-bold text-slate-500">
+                      Select positive lead or call status:
+                    </span>
+                  </div>
+
+                  <div className="mb-1.5 flex flex-wrap gap-1">
+                    {FOLLOW_UP_POSITIVE_STATUS_CHIPS.map((chip) => (
+                      <button
+                        key={chip.label}
+                        type="button"
+                        onClick={() =>
+                          setComment((prev) => {
+                            const trimmed = prev.trim();
+                            if (!trimmed) return chip.text;
+                            if (trimmed.toLowerCase().includes(chip.text.toLowerCase())) {
+                              return prev;
+                            }
+                            return `${chip.text} — ${trimmed}`;
+                          })
+                        }
+                        className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100"
+                      >
+                        {chip.label}
+                      </button>
+                    ))}
+                    {FOLLOW_UP_CALL_STATUS_CHIPS.map((chip) => (
+                      <button
+                        key={chip.label}
+                        type="button"
+                        onClick={() =>
+                          setComment((prev) => {
+                            const trimmed = prev.trim();
+                            if (!trimmed) return chip.text;
+                            if (trimmed.toLowerCase().includes(chip.text.toLowerCase())) {
+                              return prev;
+                            }
+                            return `${chip.text} — ${trimmed}`;
+                          })
+                        }
+                        className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100"
+                      >
+                        {chip.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <textarea
+                    id="follow-up-remarks"
+                    rows={2}
+                    value={comment}
+                    onChange={(event) => setComment(event.target.value)}
+                    placeholder="Positive lead, quotation shared, customer not attending, or notes..."
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-base font-semibold text-slate-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 lg:h-[64px]"
+                  />
+                </div>
+
+                {/* NEXT FOLLOW-UP ONLY SELECTION (ACTION TIME RECORDED AUTOMATICALLY AT NOW) */}
+                <div>
+                  <DateTimePickerField
+                    id="next-follow-up-datetime"
+                    label="Next Follow-up Date & Time (Optional)"
+                    value={nextFollowUpDate}
+                    onChange={setNextFollowUpDate}
+                    min={followUpDate || undefined}
+                    accent="orange"
+                    onDemandButtonLabel="📅 + Select Next Follow-up Date & Time"
+                    headerRight={
+                      nextFollowUpDate ? (
+                        <button
+                          type="button"
+                          onClick={() => setNextFollowUpDate("")}
+                          className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-black text-rose-700 transition hover:bg-rose-100 sm:text-sm"
+                        >
+                          Clear
+                        </button>
+                      ) : null
+                    }
+                  />
+                </div>
+              </div>
+
+              {/* STICKY ACTION FOOTER */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 sm:flex-nowrap">
+                <p className="min-w-0 truncate text-xs font-semibold text-slate-600 sm:text-sm">
+                  {nextFollowUpDate ? (
+                    <span>
+                      Next:{" "}
+                      <span className="font-black text-orange-700">
+                        {formatDateTime(nextFollowUpDate)}
+                      </span>
+                    </span>
+                  ) : (
+                    <span>
+                      Logged now ({formatDateTime(followUpDate)}) · Next follow-up optional
+                    </span>
+                  )}
+                </p>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  <Link
+                    href={
+                      enquiryId
+                        ? `/enquiries/${enquiryId}`
+                        : "/enquiries"
+                    }
+                    className="rounded-xl border border-slate-300 bg-white px-5 py-2 text-base font-black text-slate-700 transition hover:bg-slate-100"
+                  >
+                    Cancel
+                  </Link>
+
+                  <button
+                    type="submit"
+                    disabled={saving || !enquiryId || !customerId}
+                    className="rounded-xl bg-orange-600 px-6 py-2 text-base font-black text-white shadow-sm transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {saving ? "Saving..." : "Save Follow-up"}
+                  </button>
+                </div>
+              </div>
+            </form>
+
+          </div>
 
         </div>
 

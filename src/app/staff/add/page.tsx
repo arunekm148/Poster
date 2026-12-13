@@ -256,6 +256,12 @@ export default function AddStaffPage() {
     useState(true);
 
   const [
+    canViewAllSubAgents,
+    setCanViewAllSubAgents,
+  ] =
+    useState(false);
+
+  const [
     saving,
     setSaving,
   ] =
@@ -445,6 +451,7 @@ export default function AddStaffPage() {
                 notes,
 
                 loginEnabled,
+                canViewAllSubAgents,
               }),
           }
         );
@@ -934,6 +941,25 @@ export default function AddStaffPage() {
                     Enable Staff Login
                   </span>
 
+                </label>
+
+                <label className="flex items-start gap-3 rounded-xl border border-violet-200 bg-violet-50 p-4">
+                  <input
+                    type="checkbox"
+                    checked={canViewAllSubAgents}
+                    onChange={(e) =>
+                      setCanViewAllSubAgents(e.target.checked)
+                    }
+                    className="mt-0.5 h-5 w-5"
+                  />
+                  <div>
+                    <span className="block font-black text-violet-950">
+                      🤝 Allow Viewing &amp; Selecting All Sub-Agents
+                    </span>
+                    <span className="mt-0.5 block text-xs font-semibold text-violet-800">
+                      When enabled, this staff user can see and select any Sub-Agent across enquiries, renewals, and policies (instead of only assigned Sub-Agents).
+                    </span>
+                  </div>
                 </label>
 
                 <Field label="Joining Date">

@@ -5,6 +5,7 @@ import {
 
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { ensureStaffCanViewAllSubAgentsColumn } from "@/lib/staffPermissions";
 
 function clean(value: unknown) {
   return String(value ?? "").trim();
@@ -72,6 +73,8 @@ export async function GET(
         )
       );
 
+    await ensureStaffCanViewAllSubAgentsColumn();
+
     const staff =
       await prisma.staff.findFirst({
         where: {
@@ -134,6 +137,8 @@ export async function PUT(
 
     const userId =
       clean(body.userId);
+
+    await ensureStaffCanViewAllSubAgentsColumn();
 
     const existing =
       await prisma.staff.findFirst({
@@ -453,6 +458,10 @@ export async function PUT(
 
         loginEnabled:
           body.loginEnabled !== false,
+
+        ...(typeof body.canViewAllSubAgents === "boolean"
+          ? { canViewAllSubAgents: body.canViewAllSubAgents }
+          : {}),
 
         isActive,
 

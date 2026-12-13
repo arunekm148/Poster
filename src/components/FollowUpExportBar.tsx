@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   FollowUpActorRecord,
   UserFilterOption,
+  detectLocalStaffViewer,
   doesActorMatchFilterKey,
   getFollowUpActorInfo,
 } from "@/lib/followUpUsers";
@@ -20,6 +21,7 @@ type Props = {
   dateSummary: string;
   statusLabel: string;
   baseFileName?: string;
+  inline?: boolean;
 };
 
 export default function FollowUpExportBar({
@@ -30,9 +32,14 @@ export default function FollowUpExportBar({
   dateSummary,
   statusLabel,
   baseFileName = "agentsindia-followups",
+  inline = false,
 }: Props) {
   const [exportingKey, setExportingKey] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+
+  if (detectLocalStaffViewer().isStaff) {
+    return null;
+  }
 
   const selectedOption =
     selectedUserKey !== "ALL"
@@ -96,6 +103,62 @@ export default function FollowUpExportBar({
     } finally {
       setExportingKey(null);
     }
+  }
+
+  if (inline) {
+    return (
+      <div className="flex flex-wrap items-center gap-1.5">
+        {selectedOption && (
+          <>
+            <button
+              type="button"
+              disabled={Boolean(exportingKey)}
+              onClick={() => void runExport("PDF", "SELECTED")}
+              className="rounded-lg border border-rose-300 bg-white px-2.5 py-2 text-xs font-black text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
+              title={`Export PDF for ${selectedOption.name}`}
+            >
+              {exportingKey === "PDF-SELECTED" ? "PDF..." : `📄 ${selectedOption.name}`}
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(exportingKey)}
+              onClick={() => void runExport("EXCEL", "SELECTED")}
+              className="rounded-lg border border-emerald-300 bg-white px-2.5 py-2 text-xs font-black text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-50"
+              title={`Export Excel for ${selectedOption.name}`}
+            >
+              {exportingKey === "EXCEL-SELECTED" ? "XLS..." : `📊 ${selectedOption.name}`}
+            </button>
+          </>
+        )}
+
+        <button
+          type="button"
+          disabled={Boolean(exportingKey)}
+          onClick={() => void runExport("PDF", "ALL_STAFF")}
+          className="rounded-xl bg-rose-600 px-3 py-2 text-xs font-black text-white transition hover:bg-rose-700 disabled:opacity-50 sm:text-sm"
+          title="Download PDF report (All Staff)"
+        >
+          {exportingKey === "PDF-ALL_STAFF" ? "PDF..." : "📄 PDF"}
+        </button>
+
+        <button
+          type="button"
+          disabled={Boolean(exportingKey)}
+          onClick={() => void runExport("EXCEL", "ALL_STAFF")}
+          className="rounded-xl bg-emerald-700 px-3 py-2 text-xs font-black text-white transition hover:bg-emerald-800 disabled:opacity-50 sm:text-sm"
+          title="Download Excel report (All Staff)"
+        >
+          {exportingKey === "EXCEL-ALL_STAFF" ? "Excel..." : "📊 Excel"}
+        </button>
+
+        {notice && (
+          <span className="rounded-lg bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-800">
+            {notice}
+          </span>
+        )}
+      </div>
+    );
   }
 
   return (
