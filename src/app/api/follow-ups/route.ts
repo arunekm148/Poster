@@ -9,6 +9,7 @@ import {
   getSessionFromRequest,
   isStaffSession,
 } from "@/lib/session";
+import { ensureMarketingCategorySchema } from "@/lib/marketingCategories";
 
 /* -------------------------------------------------------------------------- */
 /* TYPES                                                                      */
@@ -176,6 +177,8 @@ export async function GET(
   request: NextRequest
 ) {
   try {
+    await ensureMarketingCategorySchema();
+
     const {
       searchParams,
     } =
@@ -423,6 +426,8 @@ export async function GET(
             select: {
               id: true,
               businessType:
+                true,
+              businessCategory:
                 true,
               requirement:
                 true,

@@ -4,6 +4,24 @@ import {
 } from "next/server";
 
 import prisma from "@/lib/prisma";
+import { getSessionFromRequest } from "@/lib/session";
+
+const ADMIN_ROLE_SET = new Set([
+  "ADMIN",
+  "MASTER_ADMIN",
+  "MASTERADMIN",
+  "SUPER_ADMIN",
+  "SUPERADMIN",
+]);
+
+function isAdminRole(role?: string | null) {
+  return ADMIN_ROLE_SET.has(
+    String(role || "")
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, "_")
+  );
+}
 
 /* -------------------------------------------------------------------------- */
 /* TYPES                                                                      */
@@ -98,12 +116,12 @@ export async function GET(
       );
     }
 
-    if (user.role !== "AGENT") {
+    if (user.role !== "AGENT" && !isAdminRole(user.role)) {
       return NextResponse.json(
         {
           success: false,
           message:
-            "Account mode is available for Agent accounts only.",
+            "Account mode is available for Agent or Admin accounts only.",
         },
         {
           status: 403,
@@ -148,6 +166,20 @@ export async function PATCH(
   request: NextRequest
 ) {
   try {
+    const session = getSessionFromRequest(request);
+    if (!session || session.accountType !== "USER" || !isAdminRole(session.role)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Only Admin accounts can change working mode.",
+        },
+        {
+          status: 403,
+        }
+      );
+    }
+
     const body =
       await request.json();
 
@@ -232,12 +264,12 @@ export async function PATCH(
       );
     }
 
-    if (user.role !== "AGENT") {
+    if (user.role !== "AGENT" && !isAdminRole(user.role)) {
       return NextResponse.json(
         {
           success: false,
           message:
-            "Only Agent accounts can change working mode.",
+            "Only Agent or Admin accounts support working mode.",
         },
         {
           status: 403,

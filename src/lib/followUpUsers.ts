@@ -34,6 +34,7 @@ export type FollowUpActorRecord = {
   enquiry?: {
     id: string;
     businessType?: string | null;
+    businessCategory?: string | null;
     requirement?: string | null;
     remarks?: string | null;
     status?: string | null;

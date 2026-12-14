@@ -43,6 +43,11 @@ type EnquiryApiResponse = {
   data?: { id?: string };
 };
 
+type MarketingCategoryOption = {
+  id: string;
+  name: string;
+};
+
 function getLoggedInUserId() {
   if (typeof window === "undefined") return "";
 
@@ -160,6 +165,14 @@ function AddEnquiryContent() {
   const [selectedSubAgentId, setSelectedSubAgentId] = useState(
     searchParams.get("subAgentId") || ""
   );
+  const [customCategories, setCustomCategories] = useState<MarketingCategoryOption[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(false);
+  const [isAgentOwner, setIsAgentOwner] = useState(true);
+  const [showCategoryCreator, setShowCategoryCreator] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [savingCategory, setSavingCategory] = useState(false);
+  const [categoryError, setCategoryError] = useState("");
+  const [categorySuccess, setCategorySuccess] = useState("");
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -178,27 +191,64 @@ function AddEnquiryContent() {
       setRenewalSourceMode("SUB_AGENT");
     }
 
+    if (typeof window !== "undefined") {
+      try {
+        const storedAgentUser = localStorage.getItem("agentUser");
+        const parsed = storedAgentUser ? JSON.parse(storedAgentUser) : null;
+        const isStaff =
+          String(parsed?.accountType || "").toUpperCase() === "STAFF" ||
+          Boolean(localStorage.getItem("staffId"));
+        setIsAgentOwner(!isStaff);
+      } catch {
+        setIsAgentOwner(true);
+      }
+    }
+
     void (async () => {
       try {
         setLoadingSubAgents(true);
-        const res = await fetch(
-          `/api/sub-agents?userId=${encodeURIComponent(activeUserId)}&activeOnly=true`,
-          {
-            cache: "no-store",
-            credentials: "include",
-          }
-        );
-        const data: { subAgents?: SubAgentOptionItem[] } = await res
+        setLoadingCategories(true);
+        const [subRes, catRes] = await Promise.all([
+          fetch(
+            `/api/sub-agents?userId=${encodeURIComponent(activeUserId)}&activeOnly=true`,
+            {
+              cache: "no-store",
+              credentials: "include",
+            }
+          ),
+          fetch(
+            `/api/marketing-categories?userId=${encodeURIComponent(activeUserId)}`,
+            {
+              cache: "no-store",
+              credentials: "include",
+            }
+          ),
+        ]);
+
+        const subData: { subAgents?: SubAgentOptionItem[] } = await subRes
           .json()
           .catch(() => ({}));
-        setSubAgents(Array.isArray(data.subAgents) ? data.subAgents : []);
+        setSubAgents(Array.isArray(subData.subAgents) ? subData.subAgents : []);
+
+        const catData: { categories?: MarketingCategoryOption[] } = await catRes
+          .json()
+          .catch(() => ({}));
+        setCustomCategories(
+          Array.isArray(catData.categories) ? catData.categories : []
+        );
       } catch {
         setSubAgents([]);
+        setCustomCategories([]);
       } finally {
         setLoadingSubAgents(false);
+        setLoadingCategories(false);
       }
     })();
   }, [searchParams]);
+
+  const needsMandatorySubAgent =
+    (leadType === "CUSTOMER" || leadType === "RENEWAL_FOLLOW_UP") &&
+    renewalSourceMode === "SUB_AGENT";
 
   const canSave = useMemo(
     () =>
@@ -206,10 +256,72 @@ function AddEnquiryContent() {
         name.trim() &&
           /^[6-9]\d{9}$/.test(phone) &&
           businessType &&
+          (!needsMandatorySubAgent || Boolean(selectedSubAgentId)) &&
           !saving
       ),
-    [name, phone, businessType, saving]
+    [name, phone, businessType, needsMandatorySubAgent, selectedSubAgentId, saving]
   );
+
+  async function handleSaveMarketingCategory() {
+    if (savingCategory) return;
+
+    const cleanName = newCategoryName.trim().replace(/\s+/g, " ");
+    if (cleanName.length < 2) {
+      setCategoryError("Please enter a category name (at least 2 characters).");
+      return;
+    }
+
+    const activeUserId = userId || getLoggedInUserId();
+    if (!activeUserId) {
+      setCategoryError("Agent login information not found. Please login again.");
+      return;
+    }
+
+    try {
+      setSavingCategory(true);
+      setCategoryError("");
+      setCategorySuccess("");
+
+      const res = await fetch("/api/marketing-categories", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userId: activeUserId,
+          name: cleanName,
+        }),
+      });
+
+      const data: {
+        success?: boolean;
+        message?: string;
+        category?: MarketingCategoryOption;
+      } = await res.json().catch(() => ({}));
+
+      if (!res.ok || data.success === false || !data.category?.name) {
+        throw new Error(data.message || "Unable to add marketing category.");
+      }
+
+      const savedCat = data.category;
+      setCustomCategories((prev) =>
+        prev.some((c) => c.id === savedCat.id || c.name.toLowerCase() === savedCat.name.toLowerCase())
+          ? prev
+          : [...prev, savedCat].sort((a, b) => a.name.localeCompare(b.name))
+      );
+      setBusinessType(`CUSTOM:${savedCat.name}`);
+      setNewCategoryName("");
+      setShowCategoryCreator(false);
+      setCategorySuccess(data.message || `Added "${savedCat.name}" to Business Type list.`);
+    } catch (err) {
+      setCategoryError(
+        err instanceof Error ? err.message : "Unable to add marketing category."
+      );
+    } finally {
+      setSavingCategory(false);
+    }
+  }
 
   async function findExistingCustomer(
     activeUserId: string,
@@ -335,17 +447,17 @@ function AddEnquiryContent() {
       }
 
       if (
-        leadType === "RENEWAL_FOLLOW_UP" &&
+        (leadType === "CUSTOMER" || leadType === "RENEWAL_FOLLOW_UP") &&
         renewalSourceMode === "SUB_AGENT" &&
         !selectedSubAgentId
       ) {
         throw new Error(
-          "Please select a Sub Agent from the list or click + Create Sub Agent."
+          "Please select the respective Sub-Agent from the dropdown."
         );
       }
 
       const useSubAgentSource =
-        leadType === "RENEWAL_FOLLOW_UP" &&
+        (leadType === "CUSTOMER" || leadType === "RENEWAL_FOLLOW_UP") &&
         renewalSourceMode === "SUB_AGENT" &&
         Boolean(selectedSubAgentId);
 
@@ -564,10 +676,41 @@ function AddEnquiryContent() {
               />
             </Field>
 
-            <Field label="Business Type *">
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <label className="block text-sm font-black text-slate-800">
+                  Business Type *
+                </label>
+
+                {isAgentOwner && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowCategoryCreator((prev) => !prev);
+                      setCategoryError("");
+                      setCategorySuccess("");
+                    }}
+                    className="rounded-lg border border-teal-300 bg-teal-50 px-2.5 py-1 text-xs font-black text-teal-800 hover:bg-teal-100"
+                  >
+                    {showCategoryCreator ? "Close Category" : "+ Add Category"}
+                  </button>
+                )}
+              </div>
+
               <select
                 value={businessType}
-                onChange={(event) => setBusinessType(event.target.value)}
+                disabled={loadingCategories}
+                onChange={(event) => {
+                  const val = event.target.value;
+                  if (val === "__ADD_NEW_CATEGORY__") {
+                    setShowCategoryCreator(true);
+                    setCategoryError("");
+                    setCategorySuccess("");
+                    return;
+                  }
+                  setBusinessType(val);
+                  setCategorySuccess("");
+                }}
                 className={inputClass}
               >
                 <option value="">Select Business Type</option>
@@ -577,9 +720,68 @@ function AddEnquiryContent() {
                 <option value="GENERAL">General Insurance</option>
                 <option value="INVESTMENT">Investment</option>
                 <option value="LOAN">Loan</option>
+                {customCategories.map((cat) => (
+                  <option key={cat.id} value={`CUSTOM:${cat.name}`}>
+                    {cat.name}
+                  </option>
+                ))}
                 <option value="OTHER">Other</option>
+                {isAgentOwner && (
+                  <option value="__ADD_NEW_CATEGORY__">
+                    + Add New Marketing Category...
+                  </option>
+                )}
               </select>
-            </Field>
+
+              {categorySuccess && (
+                <p className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800">
+                  ✅ {categorySuccess}
+                </p>
+              )}
+
+              {isAgentOwner && showCategoryCreator && (
+                <div className="mt-2.5 space-y-2.5 rounded-xl border border-teal-200 bg-teal-50/60 p-3.5">
+                  <p className="text-xs font-black text-teal-900">
+                    Add New Marketing Category to List
+                  </p>
+
+                  {categoryError && (
+                    <p className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-700">
+                      ⚠️ {categoryError}
+                    </p>
+                  )}
+
+                  <input
+                    type="text"
+                    value={newCategoryName}
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                    placeholder="e.g. Travel Insurance, Mutual Fund, Credit Card"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-950 outline-none focus:border-teal-600"
+                  />
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={savingCategory}
+                      onClick={handleSaveMarketingCategory}
+                      className="rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-black text-white hover:bg-teal-800 disabled:opacity-50"
+                    >
+                      {savingCategory ? "Saving..." : "Save Category"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowCategoryCreator(false);
+                        setCategoryError("");
+                      }}
+                      className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
 
             <div>
               <label className="mb-2 block text-sm font-black text-slate-800">
@@ -610,6 +812,35 @@ function AddEnquiryContent() {
                   onClick={() => setLeadType("RENEWAL_FOLLOW_UP")}
                 />
               </div>
+
+              {leadType === "CUSTOMER" && (
+                <div className="mt-3 rounded-2xl border border-teal-200 bg-teal-50/50 p-4">
+                  <SubAgentSourcePicker
+                    userId={userId || getLoggedInUserId()}
+                    sourceMode={renewalSourceMode}
+                    allowAllOption={false}
+                    selectedSubAgentId={selectedSubAgentId}
+                    subAgents={subAgents}
+                    loadingSubAgents={loadingSubAgents}
+                    onSourceModeChange={setRenewalSourceMode}
+                    onSubAgentSelect={(id) => setSelectedSubAgentId(id)}
+                    onSubAgentCreated={(created) =>
+                      setSubAgents((prev) =>
+                        prev.some((item) => item.id === created.id)
+                          ? prev
+                          : [created, ...prev]
+                      )
+                    }
+                    label="Customer Type *"
+                    directLabel="👤 Direct Customer"
+                    directDescription="The agent’s own customer."
+                    subAgentLabel="🤝 Sub-Agent Customer"
+                    subAgentDescription="Customer sourced through the agent’s sub-agent."
+                    selectLabel={`Select Sub-Agent * (${subAgents.length})`}
+                    required={true}
+                  />
+                </div>
+              )}
 
               {leadType === "SUB_AGENT" && (
                 <p className="mt-2 rounded-xl bg-violet-50 p-3 text-xs font-semibold text-violet-700">

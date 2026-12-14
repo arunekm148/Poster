@@ -31,6 +31,12 @@ type Props = {
   ) => void;
   onSubAgentCreated: (subAgent: SubAgentOptionItem) => void;
   label?: string;
+  directLabel?: string;
+  subAgentLabel?: string;
+  directDescription?: string;
+  subAgentDescription?: string;
+  selectLabel?: string;
+  required?: boolean;
 };
 
 export default function SubAgentSourcePicker({
@@ -44,6 +50,12 @@ export default function SubAgentSourcePicker({
   onSubAgentSelect,
   onSubAgentCreated,
   label = "Renewal Source (Direct / Sub Agent)",
+  directLabel = "👤 Direct",
+  subAgentLabel = "🤝 Sub Agent",
+  directDescription,
+  subAgentDescription,
+  selectLabel,
+  required = false,
 }: Props) {
   const [showCreator, setShowCreator] = useState(false);
   const [newName, setNewName] = useState("");
@@ -120,10 +132,10 @@ export default function SubAgentSourcePicker({
     }
   }
 
-  const modeButtons: { value: RenewalSourceMode; label: string }[] = [
+  const modeButtons: { value: RenewalSourceMode; label: string; description?: string }[] = [
     ...(allowAllOption ? [{ value: "ALL" as const, label: "All Sources" }] : []),
-    { value: "DIRECT", label: "👤 Direct" },
-    { value: "SUB_AGENT", label: "🤝 Sub Agent" },
+    { value: "DIRECT", label: directLabel, description: directDescription },
+    { value: "SUB_AGENT", label: subAgentLabel, description: subAgentDescription },
   ];
 
   return (
@@ -162,7 +174,7 @@ export default function SubAgentSourcePicker({
                   onSubAgentSelect("", undefined);
                 }
               }}
-              className={`rounded-xl border px-3.5 py-2 text-xs font-black transition ${
+              className={`rounded-xl border px-3.5 py-2 text-left text-xs font-black transition ${
                 active
                   ? btn.value === "SUB_AGENT"
                     ? "border-violet-600 bg-violet-600 text-white"
@@ -170,7 +182,16 @@ export default function SubAgentSourcePicker({
                   : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
-              {btn.label}
+              <div>{btn.label}</div>
+              {btn.description && (
+                <div
+                  className={`mt-0.5 text-[11px] font-semibold ${
+                    active ? "text-white/85" : "text-slate-500"
+                  }`}
+                >
+                  {btn.description}
+                </div>
+              )}
             </button>
           );
         })}
@@ -184,11 +205,12 @@ export default function SubAgentSourcePicker({
 
       {sourceMode === "SUB_AGENT" && (
         <div>
-          <label className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-500">
-            Select Sub Agent from Database ({subAgents.length})
+          <label className="mb-1 block text-[11px] font-black uppercase tracking-wider text-slate-600">
+            {selectLabel || `Select Sub Agent from Database (${subAgents.length})`}
           </label>
           <select
-            aria-label="Select Sub Agent from Database"
+            aria-label={selectLabel || "Select Sub Agent from Database"}
+            required={required}
             value={selectedSubAgentId}
             disabled={loadingSubAgents}
             onChange={(e) => {

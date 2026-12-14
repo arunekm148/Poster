@@ -1267,11 +1267,9 @@ nextMode: AccountMode
 ) {
 if (
 !user?.id ||
-String(
-user.role ||
-""
-).toUpperCase() !==
-"AGENT" ||
+!isMasterAdminRole(
+user.role
+) ||
 accountModeSaving ||
 nextMode ===
 accountMode
@@ -1991,11 +1989,16 @@ if (
 !isStaffAccount(
 parsedUser
 ) &&
+(
 String(
 parsedUser.role ||
 ""
 ).toUpperCase() ===
-"AGENT"
+"AGENT" ||
+isMasterAdminRole(
+parsedUser.role
+)
+)
 ) {
 void loadAccountMode(
 dashboardUserId
@@ -2807,7 +2810,7 @@ user.role ||
 
 <div className="flex flex-col items-end gap-2">
 
-{!showMasterAdmin &&
+{showMasterAdmin &&
 !staffSession && (
 <>
 <div className="flex items-center rounded-xl border border-white/15 bg-white/10 p-1 shadow-inner">

@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getSessionFromRequest, isStaffSession } from "@/lib/session";
+import {
+  ensureMarketingCategorySchema,
+  resolveEnquiryBusinessCategory,
+} from "@/lib/marketingCategories";
 
 /* -------------------------------------------------------------------------- */
 /* CONSTANTS                                                                  */
@@ -248,6 +252,8 @@ export async function GET(
   request: NextRequest
 ) {
   try {
+    await ensureMarketingCategorySchema();
+
     const {
       searchParams,
     } =
@@ -507,6 +513,8 @@ export async function POST(
   request: NextRequest
 ) {
   try {
+    await ensureMarketingCategorySchema();
+
     const body =
       await request.json();
 
@@ -566,16 +574,17 @@ export async function POST(
       );
     }
 
-    if (
-      !ALLOWED_BUSINESS_TYPES.includes(
-        businessType as BusinessType
-      )
-    ) {
+    const resolvedBusiness = resolveEnquiryBusinessCategory(
+      body.businessType,
+      body.businessCategory
+    );
+
+    if (!resolvedBusiness) {
       return NextResponse.json(
         {
           success: false,
           message:
-            "Please select Health, Motor, Life or Other.",
+            "Please select a Business Type or Marketing Category.",
         },
         {
           status: 400,
@@ -584,7 +593,9 @@ export async function POST(
     }
 
     const validBusinessType =
-      businessType as BusinessType;
+      resolvedBusiness.businessType as BusinessType;
+    const validBusinessCategory =
+      resolvedBusiness.businessCategory;
 
     const userCheck =
       await validateUser(
@@ -745,6 +756,9 @@ export async function POST(
 
           businessType:
             validBusinessType,
+
+          businessCategory:
+            validBusinessCategory,
 
           requirement,
           remarks,
@@ -945,16 +959,17 @@ export async function PUT(
       );
     }
 
-    if (
-      !ALLOWED_BUSINESS_TYPES.includes(
-        businessType as BusinessType
-      )
-    ) {
+    const resolvedBusiness = resolveEnquiryBusinessCategory(
+      body.businessType,
+      body.businessCategory
+    );
+
+    if (!resolvedBusiness) {
       return NextResponse.json(
         {
           success: false,
           message:
-            "Please select Health, Motor, Life or Other.",
+            "Please select a Business Type or Marketing Category.",
         },
         {
           status: 400,
@@ -963,7 +978,9 @@ export async function PUT(
     }
 
     const validBusinessType =
-      businessType as BusinessType;
+      resolvedBusiness.businessType as BusinessType;
+    const validBusinessCategory =
+      resolvedBusiness.businessCategory;
 
     const userCheck =
       await validateUser(
@@ -1177,6 +1194,9 @@ export async function PUT(
         data: {
           businessType:
             validBusinessType,
+
+          businessCategory:
+            validBusinessCategory,
 
           requirement,
 

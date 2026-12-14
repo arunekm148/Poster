@@ -232,8 +232,7 @@ Boolean(staffId);
 const canUseSubAgents =
 isStaffLogin ||
 userRole === "ADMIN" ||
-accountMode ===
-"SELF_STAFF_SUBAGENT";
+accountMode !== "SELF";
 
 /* ------------------------------------------------------------------------ */
 /* FORM */
@@ -1736,7 +1735,7 @@ Add Customer
 
 {!accountModeLoading &&
 !isStaffLogin &&
-userRole !== "ADMIN" && (
+userRole === "ADMIN" && (
 <div className="rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-right">
 
 <p className="text-[10px] font-black uppercase tracking-wide text-teal-600">
@@ -1838,7 +1837,7 @@ className="w-full rounded-xl border border-gray-300 bg-gray-100 px-4 py-3 font-s
 <div>
 
 <label className="mb-2 block text-sm font-bold text-gray-900">
-Customer Source *
+Customer Type *
 </label>
 
 <select
@@ -1856,7 +1855,7 @@ urlSubAgentId
 className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 font-semibold text-gray-900 disabled:bg-gray-100"
 >
 <option value="SELF">
-Self / Direct Customer
+Direct Customer
 </option>
 
 <option value="SUB_AGENT">
@@ -1864,16 +1863,22 @@ Sub-Agent Customer
 </option>
 </select>
 
+<p className="mt-1.5 text-xs font-semibold text-gray-500">
+{form.sourceType === "SUB_AGENT"
+? "Customer sourced through the agent’s sub-agent. Selecting a sub-agent below is mandatory."
+: "Direct Customer – The agent’s own customer."}
+</p>
+
 </div>
 ) : (
 <div>
 
 <label className="mb-2 block text-sm font-bold text-gray-900">
-Customer Source
+Customer Type
 </label>
 
 <input
-value="Self / Direct Customer"
+value="Direct Customer"
 readOnly
 className="w-full rounded-xl border border-gray-300 bg-gray-100 px-4 py-3 font-semibold text-gray-700"
 />
@@ -1938,6 +1943,37 @@ selectedSubAgent.phone
 </div>
 ) : (
 <>
+
+<select
+aria-label="Select Sub-Agent"
+required
+value={form.subAgentId}
+disabled={subAgentsLoading}
+onChange={(event) => {
+const chosenId = event.target.value;
+if (!chosenId) {
+clearSelectedSubAgent();
+return;
+}
+const match = subAgents.find((sa) => sa.id === chosenId);
+if (match) {
+selectSubAgent(match);
+}
+}}
+className="mb-2.5 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 font-semibold text-gray-900 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100 disabled:bg-gray-100"
+>
+<option value="">
+{subAgentsLoading
+? "Loading Sub-Agents..."
+: "-- Select Sub-Agent * --"}
+</option>
+{subAgents.map((subAgent) => (
+<option key={subAgent.id} value={subAgent.id}>
+{subAgent.code} - {subAgent.name}
+{subAgent.phone ? ` (${subAgent.phone})` : ""}
+</option>
+))}
+</select>
 
 <div className="relative">
 

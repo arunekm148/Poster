@@ -52,6 +52,7 @@ type Enquiry = {
   id: string;
   enquiryId?: string | null;
   businessType?: string | null;
+  businessCategory?: string | null;
   requirement?: string | null;
   remarks?: string | null;
   status?: string | null;
@@ -1148,9 +1149,9 @@ function UserFollowUpSection({
                         📱 {phone}
                       </span>
                     )}
-                    {item.enquiry?.businessType && (
+                    {(item.enquiry?.businessCategory || item.enquiry?.businessType) && (
                       <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-700">
-                        {item.enquiry.businessType}
+                        {item.enquiry?.businessCategory || item.enquiry?.businessType}
                       </span>
                     )}
                   </div>
@@ -1288,9 +1289,9 @@ function EnquiryCard({
               );
             })()}
 
-            {enquiry.businessType && (
+            {(enquiry.businessCategory || enquiry.businessType) && (
               <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-black text-slate-700">
-                {enquiry.businessType}
+                {enquiry.businessCategory || enquiry.businessType}
               </span>
             )}
 

@@ -116,6 +116,7 @@ type FollowUp = {
   enquiry?: {
     id: string;
     businessType?: string | null;
+    businessCategory?: string | null;
     requirement?: string | null;
     remarks?: string | null;
     status?: string | null;
@@ -1913,7 +1914,7 @@ export default function FollowUpsPage() {
                     const current = group.current;
                     const isSelected = selectedGroup?.key === group.key;
                     const phone = latest.customer?.phone || "";
-                    const businessType = latest.enquiry?.businessType || "-";
+                    const businessType = latest.enquiry?.businessCategory || latest.enquiry?.businessType || "-";
                     const leadType = getLeadType(latest);
 
                     return (
@@ -1984,7 +1985,7 @@ export default function FollowUpsPage() {
               const whatsapp = cleanPhone(phone);
               const leadType = getLeadType(latest);
               const leadBadge = getEnquiryLeadTypeBadge(leadType);
-              const businessType = latest.enquiry?.businessType || "-";
+              const businessType = latest.enquiry?.businessCategory || latest.enquiry?.businessType || "-";
               const closedHistory = selectedGroup.items.find((item) =>
                 isTerminalAction(item)
               );

@@ -67,6 +67,7 @@ model User {
   enquiryAssignmentHistory  EnquiryAssignmentHistory[]
   enquiryChangesMade        EnquiryAssignmentHistory[]  @relation("EnquiryAssignmentChangedByUser")
   loginHistories            LoginHistory[]
+  marketingCategories       MarketingCategory[]
 
   @@index([supervisorId])
 }
@@ -296,6 +297,7 @@ model Enquiry {
   userId           String
   customerId       String
   businessType     BusinessType
+  businessCategory String?
   requirement      String?
   remarks          String?
   status           EnquiryStatus @default(NEW)
@@ -1532,6 +1534,20 @@ enum HealthBusinessType {
   FRESH
   PORTABILITY
   MIGRATION
+}
+
+model MarketingCategory {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@index([userId, isActive])
 }
 
 enum LifeProductType {
