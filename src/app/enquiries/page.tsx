@@ -32,6 +32,10 @@ import {
   resolveFollowUpDateRange,
   resolveSimpleFollowUpStatus,
 } from "@/lib/followUpUsers";
+import {
+  buildBusinessFilterOptions,
+  doesRecordMatchBusinessFilter,
+} from "@/lib/businessCategoryUtils";
 
 type Customer = {
   id?: string;
@@ -201,6 +205,8 @@ export default function EnquiriesPage() {
   const [deletingId, setDeletingId] = useState("");
   const [summaryFilter, setSummaryFilter] = useState<SummaryFilter>("ALL");
   const [selectedUserKey, setSelectedUserKey] = useState("ALL");
+  const [selectedBusinessType, setSelectedBusinessType] = useState("ALL");
+  const [customCategories, setCustomCategories] = useState<Array<{ id: string; name: string }>>([]);
   const [followUpStatusTab, setFollowUpStatusTab] = useState<FollowUpStatusTab>("ALL");
   const [datePreset, setDatePreset] = useState<FollowUpDatePreset>("ALL");
   const [dateField, setDateField] = useState<FollowUpDateField>("FOLLOW_UP_DATE");
@@ -223,7 +229,7 @@ export default function EnquiriesPage() {
         throw new Error("Logged-in user information was not found. Please login again.");
       }
 
-      const [enquiriesResult, followUpsResult, staffResult] = await Promise.allSettled([
+      const [enquiriesResult, followUpsResult, staffResult, categoriesResult] = await Promise.allSettled([
         fetch(`/api/enquiries?userId=${encodeURIComponent(userId)}`, {
           cache: "no-store",
           credentials: "include",
@@ -233,6 +239,10 @@ export default function EnquiriesPage() {
           credentials: "include",
         }),
         fetch(`/api/staff?userId=${encodeURIComponent(userId)}`, {
+          cache: "no-store",
+          credentials: "include",
+        }),
+        fetch(`/api/marketing-categories?userId=${encodeURIComponent(userId)}`, {
           cache: "no-store",
           credentials: "include",
         }),
@@ -282,6 +292,14 @@ export default function EnquiriesPage() {
         setRegisteredStaff(Array.isArray(staffData.staff) ? staffData.staff : []);
       } else {
         setRegisteredStaff([]);
+      }
+
+      if (categoriesResult.status === "fulfilled" && categoriesResult.value.ok) {
+        const catData: { categories?: Array<{ id: string; name: string }> } =
+          await categoriesResult.value.json().catch(() => ({}));
+        setCustomCategories(Array.isArray(catData.categories) ? catData.categories : []);
+      } else {
+        setCustomCategories([]);
       }
     } catch (err) {
       console.error("LOAD ENQUIRIES ERROR:", err);
@@ -387,6 +405,11 @@ export default function EnquiriesPage() {
     [dateScopedEnquiries, dateScopedFollowUps, allUserOptions, agentName]
   );
 
+  const businessFilterOptions = useMemo(
+    () => buildBusinessFilterOptions(enquiries, customCategories),
+    [enquiries, customCategories]
+  );
+
   // Optimized single-pass memoization for summary counts, enquiry list, and user-wise follow-ups
   const { counts, filteredEnquiries, latestFollowUpByEnquiry } = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -439,6 +462,16 @@ export default function EnquiriesPage() {
         }
       }
 
+      if (
+        !doesRecordMatchBusinessFilter(
+          enquiry.businessType,
+          enquiry.businessCategory,
+          selectedBusinessType
+        )
+      ) {
+        return false;
+      }
+
       countsMap.total++;
       const status = normalizeStatus(enquiry.status);
 
@@ -457,6 +490,7 @@ export default function EnquiriesPage() {
         customer?.name,
         customer?.phone,
         enquiry.businessType,
+        enquiry.businessCategory,
         enquiry.status,
         enquiry.originStaff?.name,
         enquiry.assignedStaff?.name,
@@ -482,6 +516,7 @@ export default function EnquiriesPage() {
     search,
     summaryFilter,
     selectedUserKey,
+    selectedBusinessType,
     allUserOptions,
     agentName,
   ]);
@@ -494,6 +529,16 @@ export default function EnquiriesPage() {
     const query = search.trim().toLowerCase();
 
     const searchMatched = dateScopedFollowUps.filter((item) => {
+      if (
+        !doesRecordMatchBusinessFilter(
+          item.enquiry?.businessType,
+          item.enquiry?.businessCategory,
+          selectedBusinessType
+        )
+      ) {
+        return false;
+      }
+
       const statusMeta = getSimpleFollowUpStatusMeta(resolveSimpleFollowUpStatus(item));
       if (followUpStatusTab !== "ALL" && statusMeta.bucket !== followUpStatusTab) {
         return false;
@@ -506,6 +551,7 @@ export default function EnquiriesPage() {
         item.customer?.phone,
         item.customer?.customerId,
         item.enquiry?.businessType,
+        item.enquiry?.businessCategory,
         item.comment,
         item.createdByName,
         item.createdByStaff?.name,
@@ -530,6 +576,7 @@ export default function EnquiriesPage() {
     search,
     followUpStatusTab,
     selectedUserKey,
+    selectedBusinessType,
     allUserOptions,
   ]);
 
@@ -545,12 +592,14 @@ export default function EnquiriesPage() {
 
   const hasAnyFilter =
     selectedUserKey !== "ALL" ||
+    selectedBusinessType !== "ALL" ||
     followUpStatusTab !== "ALL" ||
     datePreset !== "ALL" ||
     dateField !== "FOLLOW_UP_DATE";
 
   function resetAllFilters() {
     setSelectedUserKey("ALL");
+    setSelectedBusinessType("ALL");
     setFollowUpStatusTab("ALL");
     setDatePreset("ALL");
     setDateField("FOLLOW_UP_DATE");
@@ -661,7 +710,7 @@ export default function EnquiriesPage() {
           </div>
         )}
 
-        <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div className="mb-4 flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center">
           <input
             value={search}
             onChange={(e) => {
@@ -669,8 +718,24 @@ export default function EnquiriesPage() {
               if (summaryFilter !== "ALL") setSummaryFilter("ALL");
             }}
             placeholder="Search customer, phone, business type, remark, or user..."
-            className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 font-semibold outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
+            className="flex-1 rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 font-semibold outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
           />
+
+          <select
+            aria-label="Filter by Business Type"
+            value={selectedBusinessType}
+            onChange={(e) => setSelectedBusinessType(e.target.value)}
+            className="rounded-xl border-2 border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100 sm:min-w-[230px]"
+          >
+            <option value="ALL">
+              All Business Types ({enquiries.length})
+            </option>
+            {businessFilterOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label} ({opt.count})
+              </option>
+            ))}
+          </select>
         </div>
 
         {!loading && !error && (

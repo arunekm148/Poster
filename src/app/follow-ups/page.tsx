@@ -37,6 +37,10 @@ import {
   resolveEnquiryLeadType,
   resolveFollowUpDateRange,
 } from "@/lib/followUpUsers";
+import {
+  buildBusinessFilterOptions,
+  doesRecordMatchBusinessFilter,
+} from "@/lib/businessCategoryUtils";
 
 /* -------------------------------------------------------------------------- */
 /* TYPES                                                                      */
@@ -865,6 +869,11 @@ export default function FollowUpsPage() {
   ] =
     useState("ALL");
 
+  const [selectedBusinessType, setSelectedBusinessType] = useState("ALL");
+  const [customCategories, setCustomCategories] = useState<
+    Array<{ id: string; name: string }>
+  >([]);
+
   const [
     datePreset,
     setDatePreset,
@@ -942,7 +951,7 @@ export default function FollowUpsPage() {
           setLoading(true);
           setError("");
 
-          const [followUpsResult, staffResult, enquiriesResult] =
+          const [followUpsResult, staffResult, enquiriesResult, categoriesResult] =
             await Promise.allSettled([
               fetch(
                 `/api/follow-ups?userId=${encodeURIComponent(
@@ -970,6 +979,18 @@ export default function FollowUpsPage() {
               ),
               fetch(
                 `/api/enquiries?userId=${encodeURIComponent(
+                  id
+                )}`,
+                {
+                  cache:
+                    "no-store",
+
+                  credentials:
+                    "include",
+                }
+              ),
+              fetch(
+                `/api/marketing-categories?userId=${encodeURIComponent(
                   id
                 )}`,
                 {
@@ -1086,6 +1107,20 @@ export default function FollowUpsPage() {
             setEnquiryCount(enqList.length);
           } else {
             setEnquiryCount(undefined);
+          }
+
+          if (
+            categoriesResult.status === "fulfilled" &&
+            categoriesResult.value.ok
+          ) {
+            const catData: {
+              categories?: Array<{ id: string; name: string }>;
+            } = await categoriesResult.value.json().catch(() => ({}));
+            setCustomCategories(
+              Array.isArray(catData.categories) ? catData.categories : []
+            );
+          } else {
+            setCustomCategories([]);
           }
         } catch (
           err
@@ -1389,6 +1424,18 @@ export default function FollowUpsPage() {
       ]
     );
 
+  const businessFilterOptions = useMemo(
+    () =>
+      buildBusinessFilterOptions(
+        groups.map((g) => ({
+          businessType: g.latest.enquiry?.businessType,
+          businessCategory: g.latest.enquiry?.businessCategory,
+        })),
+        customCategories
+      ),
+    [groups, customCategories]
+  );
+
   const filteredGroups =
     useMemo(
       () => {
@@ -1464,6 +1511,16 @@ export default function FollowUpsPage() {
               return false;
             }
 
+            if (
+              !doesRecordMatchBusinessFilter(
+                group.latest.enquiry?.businessType,
+                group.latest.enquiry?.businessCategory,
+                selectedBusinessType
+              )
+            ) {
+              return false;
+            }
+
             if (!value) {
               return true;
             }
@@ -1484,6 +1541,9 @@ export default function FollowUpsPage() {
 
                 item.enquiry
                   ?.businessType,
+
+                item.enquiry
+                  ?.businessCategory,
 
                 item.enquiry
                   ?.requirement,
@@ -1522,6 +1582,7 @@ export default function FollowUpsPage() {
         statusFilter,
         search,
         selectedUserKey,
+        selectedBusinessType,
         isDateFilterActive,
         dateField,
         activeDateRange,
@@ -1718,6 +1779,23 @@ export default function FollowUpsPage() {
             )}
 
             <select
+              aria-label="Filter follow-ups by Business Type"
+              value={selectedBusinessType}
+              onChange={(event) => setSelectedBusinessType(event.target.value)}
+              disabled={loading}
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 outline-none focus:border-teal-500 disabled:bg-slate-50"
+            >
+              <option value="ALL">
+                All Business Types ({groups.length})
+              </option>
+              {businessFilterOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label} ({opt.count})
+                </option>
+              ))}
+            </select>
+
+            <select
               aria-label="Filter follow-ups by date"
               value={datePreset}
               onChange={(event) => {
@@ -1743,6 +1821,15 @@ export default function FollowUpsPage() {
               <FollowUpExportBar
                 inline
                 items={dateScopedFollowUps.filter((item) => {
+                  if (
+                    !doesRecordMatchBusinessFilter(
+                      item.enquiry?.businessType,
+                      item.enquiry?.businessCategory,
+                      selectedBusinessType
+                    )
+                  ) {
+                    return false;
+                  }
                   const value = search.trim().toLowerCase();
                   if (!value) return true;
                   return [
@@ -1750,6 +1837,7 @@ export default function FollowUpsPage() {
                     item.customer?.phone,
                     item.customer?.customerId,
                     item.enquiry?.businessType,
+                    item.enquiry?.businessCategory,
                     item.comment,
                     item.createdByName,
                     item.createdByStaff?.name,

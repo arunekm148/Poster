@@ -472,6 +472,12 @@ export default function StaffPage() {
   ] =
     useState("");
 
+  const [ownerUserId, setOwnerUserId] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<StaffMember | null>(null);
+  const [deletingStaff, setDeletingStaff] = useState(false);
+  const [deleteMessage, setDeleteMessage] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+
   const [
     search,
     setSearch,
@@ -843,6 +849,8 @@ export default function StaffPage() {
       return;
     }
 
+    setOwnerUserId(userId);
+
     void Promise.all([
       loadStaff(userId),
       loadPerformanceData(
@@ -853,6 +861,48 @@ export default function StaffPage() {
     loadStaff,
     loadPerformanceData,
   ]);
+
+  async function handleConfirmDeleteStaff() {
+    if (!deleteTarget || deletingStaff) return;
+
+    try {
+      setDeletingStaff(true);
+      setDeleteError("");
+      setDeleteMessage("");
+
+      const activeUserId = ownerUserId;
+      const url = activeUserId
+        ? `/api/staff/${encodeURIComponent(deleteTarget.id)}?userId=${encodeURIComponent(activeUserId)}`
+        : `/api/staff/${encodeURIComponent(deleteTarget.id)}`;
+
+      const response = await fetch(url, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Unable to delete staff.");
+      }
+
+      const deletedId = deleteTarget.id;
+      setStaff((prev) => prev.filter((item) => item.id !== deletedId));
+      if (performanceScope === deletedId) {
+        setPerformanceScope("ALL");
+      }
+      setDeleteTarget(null);
+      setDeleteMessage(
+        data.message ||
+          "Staff deleted. All old data entries remain preserved."
+      );
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error ? err.message : "Unable to delete staff."
+      );
+    } finally {
+      setDeletingStaff(false);
+    }
+  }
 
   /* ------------------------------------------------------------------------ */
   /* DATES                                                                    */
@@ -2660,6 +2710,18 @@ export default function StaffPage() {
 
           <div className="p-5">
 
+            {deleteMessage && (
+              <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
+                ✅ {deleteMessage}
+              </div>
+            )}
+
+            {deleteError && !deleteTarget && (
+              <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
+                ⚠️ {deleteError}
+              </div>
+            )}
+
             {loading ? (
               <div className="p-8 text-center font-bold text-slate-500">
                 Loading staff...
@@ -2691,6 +2753,10 @@ export default function StaffPage() {
                           member.id
                         )
                       }
+                      onDelete={() => {
+                        setDeleteError("");
+                        setDeleteTarget(member);
+                      }}
                     />
                   )
                 )}
@@ -2785,6 +2851,57 @@ export default function StaffPage() {
         </section>
 
       </section>
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <p className="text-xs font-black uppercase tracking-wider text-red-600">
+              Delete Staff Account
+            </p>
+
+            <h3 className="mt-1 text-xl font-black text-slate-950">
+              Delete {deleteTarget.name}?
+            </h3>
+
+            <p className="mt-2 text-sm font-semibold text-slate-600">
+              Staff code <span className="font-black text-slate-900">{deleteTarget.staffCode}</span> login access will be removed permanently.
+            </p>
+
+            <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-bold text-emerald-800">
+              🛡️ Safe Data Preservation: Old data entries done by this staff (Customers, Enquiries, Follow-ups, Policies, Sub-Agents, and Daily Activities) will NOT be deleted.
+            </div>
+
+            {deleteError && (
+              <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">
+                ⚠️ {deleteError}
+              </p>
+            )}
+
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                disabled={deletingStaff}
+                onClick={() => {
+                  setDeleteTarget(null);
+                  setDeleteError("");
+                }}
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-black text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                disabled={deletingStaff}
+                onClick={handleConfirmDeleteStaff}
+                className="rounded-xl bg-red-600 px-4 py-2.5 text-xs font-black text-white shadow-sm hover:bg-red-700 disabled:opacity-50"
+              >
+                {deletingStaff ? "Deleting..." : "Delete Staff"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </main>
   );
@@ -2919,10 +3036,12 @@ function SmallMetric({
 function StaffCard({
   member,
   onViewPerformance,
+  onDelete,
 }: {
   member: StaffMember;
   onViewPerformance:
     () => void;
+  onDelete: () => void;
 }) {
   const teamCount =
     Number(
@@ -3051,6 +3170,14 @@ function StaffCard({
           >
             Edit
           </Link>
+
+          <button
+            type="button"
+            onClick={onDelete}
+            className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-black text-red-700 transition hover:bg-red-100"
+          >
+            Delete
+          </button>
 
         </div>
 

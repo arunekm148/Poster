@@ -6,6 +6,24 @@ import {
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { ensureStaffCanViewAllSubAgentsColumn } from "@/lib/staffPermissions";
+import { getSessionFromRequest, isStaffSession } from "@/lib/session";
+
+const ADMIN_ROLE_SET = new Set([
+  "ADMIN",
+  "MASTER_ADMIN",
+  "MASTERADMIN",
+  "SUPER_ADMIN",
+  "SUPERADMIN",
+]);
+
+function isAdminRole(role?: string | null) {
+  return ADMIN_ROLE_SET.has(
+    String(role || "")
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, "_")
+  );
+}
 
 function clean(value: unknown) {
   return String(value ?? "").trim();
@@ -546,6 +564,141 @@ export async function PUT(
       {
         status: 500,
       }
+    );
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  context: {
+    params: Promise<{
+      id: string;
+    }>;
+  }
+) {
+  try {
+    const session = getSessionFromRequest(request);
+    if (!session) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Please login again.",
+        },
+        { status: 401 }
+      );
+    }
+
+    if (isStaffSession(session)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Only Agent or Admin accounts can delete staff.",
+        },
+        { status: 403 }
+      );
+    }
+
+    const { id } = await context.params;
+    const staffId = clean(id);
+    if (!staffId) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Staff ID is required.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const requestedUserId = clean(
+      new URL(request.url).searchParams.get("userId")
+    );
+    const ownerUserId =
+      isAdminRole(session.role) && requestedUserId
+        ? requestedUserId
+        : session.userId;
+
+    if (!isAdminRole(session.role) && requestedUserId && requestedUserId !== session.userId) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "You are not allowed to delete staff from another center.",
+        },
+        { status: 403 }
+      );
+    }
+
+    const existing = await prisma.staff.findFirst({
+      where: {
+        id: staffId,
+        userId: ownerUserId,
+      },
+      select: {
+        id: true,
+        userId: true,
+        name: true,
+        staffCode: true,
+      },
+    });
+
+    if (!existing) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Staff member was not found.",
+        },
+        { status: 404 }
+      );
+    }
+
+    await prisma.$transaction(async (tx) => {
+      // Preserve historical author label on follow-ups before Staff FK detaches (SetNull)
+      await tx.followUp.updateMany({
+        where: {
+          userId: existing.userId,
+          createdByStaffId: existing.id,
+          createdByName: null,
+        },
+        data: {
+          createdByName: existing.name,
+        },
+      });
+
+      // Detach any team members reporting to this staff/supervisor before delete
+      await tx.staff.updateMany({
+        where: {
+          userId: existing.userId,
+          supervisorId: existing.id,
+        },
+        data: {
+          supervisorId: null,
+        },
+      });
+
+      // Delete only the Staff account; all Enquiries, Policies, FollowUps, Customers, SubAgents, and DailyActivities stay intact via SetNull
+      await tx.staff.delete({
+        where: {
+          id: existing.id,
+        },
+      });
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: `Staff "${existing.name}" (${existing.staffCode}) deleted. All previous data entries remain preserved.`,
+    });
+  } catch (error) {
+    console.error("DELETE STAFF ERROR:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unable to delete staff.",
+      },
+      { status: 500 }
     );
   }
 }
